@@ -28,7 +28,7 @@ spec:
   template:
     metadata:
       annotations:
-        kubectl.kubernetes.io/restartedAt: '2026-11-28T13:23:00-05:00'
+        kubectl.kubernetes.io/restartedAt: '2026-11-28T14:07:00-05:00'
       labels:
         app: bikely-frontend
         app.kubernetes.io/managed-by: kustomize
@@ -40,7 +40,7 @@ spec:
       - env:
         - name: VITE_API_URL
           value: /api
-        image: image-registry.openshift-image-registry.svc:5000/bikely/frontend:v30
+        image: image-registry.openshift-image-registry.svc:5000/bikely/frontend:v31
         imagePullPolicy: IfNotPresent
         livenessProbe:
           failureThreshold: 3
