@@ -16,6 +16,8 @@ spec:
     type: Recreate
   template:
     metadata:
+      annotations:
+        kubectl.kubernetes.io/restartedAt: '2026-11-28T15:11:00-05:00'
       labels:
         app: bikely-tileserver
     spec:

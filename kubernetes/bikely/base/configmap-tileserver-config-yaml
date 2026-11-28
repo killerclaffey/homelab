@@ -25,12 +25,30 @@ data:
         keepalive_timeout 65;
 
         # Persistent NVMe-backed tile cache on bikely-tiles-pvc
-        proxy_cache_path /var/cache/nginx/tiles levels=1:2 keys_zone=bikely_tiles:32m max_size=8g inactive=30d use_temp_path=off;
+        # Leaves ~4.5 GiB on the 10 GiB PVC for the offline regional PMTiles vector archive
+        proxy_cache_path /var/cache/nginx/tiles levels=1:2 keys_zone=bikely_tiles:32m max_size=5g inactive=30d use_temp_path=off;
 
         upstream cyclosm_upstream {
             server a.tile-cyclosm.openstreetmap.fr:443;
             server b.tile-cyclosm.openstreetmap.fr:443;
             server c.tile-cyclosm.openstreetmap.fr:443;
+            keepalive 16;
+        }
+
+        upstream osm_upstream {
+            server tile.openstreetmap.org:443;
+            keepalive 16;
+        }
+
+        upstream opentopomap_upstream {
+            server a.tile.opentopomap.org:443;
+            server b.tile.opentopomap.org:443;
+            server c.tile.opentopomap.org:443;
+            keepalive 16;
+        }
+
+        upstream esri_upstream {
+            server server.arcgisonline.com:443;
             keepalive 16;
         }
 
@@ -41,9 +59,22 @@ data:
             location = /health {
                 access_log off;
                 default_type application/json;
-                return 200 '{"status":"ok","mode":"cached-cyclosm"}\n';
+                return 200 '{"status":"ok","mode":"multi-layer","layers":["vector","cyclosm","osm","opentopomap","satellite"]}\n';
             }
 
+            # 100% offline regional OSM vector archive (Protomaps PMTiles, HTTP Range requests)
+            location ^~ /pmtiles/ {
+                alias /var/cache/nginx/pmtiles/;
+                types { application/vnd.pmtiles pmtiles; }
+                default_type application/octet-stream;
+                gzip off;
+                add_header Accept-Ranges bytes always;
+                add_header Cache-Control "public, max-age=86400" always;
+                add_header Access-Control-Allow-Origin "*" always;
+                add_header Access-Control-Expose-Headers "Content-Length, Content-Range, Accept-Ranges, ETag" always;
+            }
+
+            # CyclOSM (cycling routes, bike lanes, trail surfaces) + legacy style aliases
             location ~ ^/styles/(?:dark-matter|osm-bright|positron|cyclosm)/([0-9]+/[0-9]+/[0-9]+\.png)$ {
                 proxy_pass https://cyclosm_upstream/cyclosm/$1;
                 proxy_http_version 1.1;
@@ -55,6 +86,116 @@ data:
 
                 proxy_cache bikely_tiles;
                 proxy_cache_key "cyclosm:$1";
+                proxy_cache_valid 200 30d;
+                proxy_cache_valid 404 5m;
+                proxy_cache_lock on;
+                proxy_cache_use_stale error timeout updating http_500 http_502 http_503 http_504;
+
+                expires 7d;
+                add_header Cache-Control "public, max-age=604800" always;
+                add_header X-Tile-Cache $upstream_cache_status always;
+            }
+
+            # OpenStreetMap Standard
+            location ~ ^/styles/osm/([0-9]+/[0-9]+/[0-9]+\.png)$ {
+                proxy_pass https://osm_upstream/$1;
+                proxy_http_version 1.1;
+                proxy_set_header Connection "";
+                proxy_ssl_server_name on;
+                proxy_ssl_name tile.openstreetmap.org;
+                proxy_set_header Host tile.openstreetmap.org;
+                proxy_set_header User-Agent "BikelyTileServer/1.0 (+https://bikely.pro)";
+
+                proxy_cache bikely_tiles;
+                proxy_cache_key "osm:$1";
+                proxy_cache_valid 200 30d;
+                proxy_cache_valid 404 5m;
+                proxy_cache_lock on;
+                proxy_cache_use_stale error timeout updating http_500 http_502 http_503 http_504;
+
+                expires 7d;
+                add_header Cache-Control "public, max-age=604800" always;
+                add_header X-Tile-Cache $upstream_cache_status always;
+            }
+
+            # OpenTopoMap (contours, terrain shading, trails)
+            location ~ ^/styles/opentopomap/([0-9]+/[0-9]+/[0-9]+\.png)$ {
+                proxy_pass https://opentopomap_upstream/$1;
+                proxy_http_version 1.1;
+                proxy_set_header Connection "";
+                proxy_ssl_server_name on;
+                proxy_ssl_name a.tile.opentopomap.org;
+                proxy_set_header Host a.tile.opentopomap.org;
+                proxy_set_header User-Agent "BikelyTileServer/1.0 (+https://bikely.pro)";
+
+                proxy_cache bikely_tiles;
+                proxy_cache_key "opentopomap:$1";
+                proxy_cache_valid 200 30d;
+                proxy_cache_valid 404 5m;
+                proxy_cache_lock on;
+                proxy_cache_use_stale error timeout updating http_500 http_502 http_503 http_504;
+
+                expires 7d;
+                add_header Cache-Control "public, max-age=604800" always;
+                add_header X-Tile-Cache $upstream_cache_status always;
+            }
+
+            # Esri World Imagery (accepts standard XYZ {z}/{x}/{y}, rewrites to Esri {z}/{y}/{x})
+            location ~ ^/styles/satellite/([0-9]+)/([0-9]+)/([0-9]+)\.(?:jpg|jpeg|png)$ {
+                proxy_pass https://esri_upstream/ArcGIS/rest/services/World_Imagery/MapServer/tile/$1/$3/$2;
+                proxy_http_version 1.1;
+                proxy_set_header Connection "";
+                proxy_ssl_server_name on;
+                proxy_ssl_name server.arcgisonline.com;
+                proxy_set_header Host server.arcgisonline.com;
+                proxy_set_header User-Agent "BikelyTileServer/1.0 (+https://bikely.pro)";
+
+                proxy_cache bikely_tiles;
+                proxy_cache_key "satellite:$1/$2/$3";
+                proxy_cache_valid 200 30d;
+                proxy_cache_valid 404 5m;
+                proxy_cache_lock on;
+                proxy_cache_use_stale error timeout updating http_500 http_502 http_503 http_504;
+
+                expires 7d;
+                add_header Cache-Control "public, max-age=604800" always;
+                add_header X-Tile-Cache $upstream_cache_status always;
+            }
+
+            # Esri Reference Boundaries & Place Labels (keyless, replaces watermarked Carto labels)
+            location ~ ^/styles/satellite-labels/([0-9]+)/([0-9]+)/([0-9]+)\.png$ {
+                proxy_pass https://esri_upstream/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/$1/$3/$2;
+                proxy_http_version 1.1;
+                proxy_set_header Connection "";
+                proxy_ssl_server_name on;
+                proxy_ssl_name server.arcgisonline.com;
+                proxy_set_header Host server.arcgisonline.com;
+                proxy_set_header User-Agent "BikelyTileServer/1.0 (+https://bikely.pro)";
+
+                proxy_cache bikely_tiles;
+                proxy_cache_key "sat-labels:$1/$2/$3";
+                proxy_cache_valid 200 30d;
+                proxy_cache_valid 404 5m;
+                proxy_cache_lock on;
+                proxy_cache_use_stale error timeout updating http_500 http_502 http_503 http_504;
+
+                expires 7d;
+                add_header Cache-Control "public, max-age=604800" always;
+                add_header X-Tile-Cache $upstream_cache_status always;
+            }
+
+            # Esri Reference Roads & Transportation overlay for Satellite
+            location ~ ^/styles/satellite-roads/([0-9]+)/([0-9]+)/([0-9]+)\.png$ {
+                proxy_pass https://esri_upstream/ArcGIS/rest/services/Reference/World_Transportation/MapServer/tile/$1/$3/$2;
+                proxy_http_version 1.1;
+                proxy_set_header Connection "";
+                proxy_ssl_server_name on;
+                proxy_ssl_name server.arcgisonline.com;
+                proxy_set_header Host server.arcgisonline.com;
+                proxy_set_header User-Agent "BikelyTileServer/1.0 (+https://bikely.pro)";
+
+                proxy_cache bikely_tiles;
+                proxy_cache_key "sat-roads:$1/$2/$3";
                 proxy_cache_valid 200 30d;
                 proxy_cache_valid 404 5m;
                 proxy_cache_lock on;

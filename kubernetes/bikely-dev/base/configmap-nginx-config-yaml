@@ -93,6 +93,17 @@ data:
                 proxy_cache_bypass $http_upgrade;
             }
 
+            # Self-hosted offline PMTiles vector archive (byte-range streaming, no buffering/gzip)
+            location ^~ /tiles/pmtiles/ {
+                proxy_pass http://bikely-tileserver-service.bikely-dev:8080/pmtiles/;
+                proxy_http_version 1.1;
+                proxy_set_header Host $host;
+                proxy_set_header Range $http_range;
+                proxy_set_header If-Range $http_if_range;
+                proxy_buffering off;
+                gzip off;
+            }
+
             # Self-hosted tile server proxy
             location ^~ /tiles/ {
                 proxy_pass http://bikely-tileserver-service.bikely-dev:8080/;
