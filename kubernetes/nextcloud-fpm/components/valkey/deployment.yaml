@@ -28,7 +28,7 @@ spec:
       automountServiceAccountToken: false
       containers:
         - name: valkey
-          image: quay.io/sclorg/valkey-8-c10s:c10s@sha256:5ab722e95096a7d306e1236bc10920a451b5e1bacc23420ba697f547f3c8ea0b
+          image: quay.io/sclorg/valkey-8-c10s:c10s@sha256:fbb3128fcbdc8bd59cca8f082ba7f366d72f82e5e3527e3ed6bf5b4aba9b9d78
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 6379
