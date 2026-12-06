@@ -6,17 +6,17 @@ This document describes the declarative TrueNAS RBAC configuration, credential b
 
 Both CSI drivers authenticate against `nas.claffey.cloud` (`TrueNAS-28.0.0-MASTER`) over WebSocket (`wss://10.0.20.2/api/current`), with strict per-driver identity isolation:
 
-| Component | `tns-csi` (`v0.24.1`) | `truenas-csi` (`v1.4.0`) | Legacy `api` |
-| :--- | :--- | :--- | :--- |
-| TrueNAS User | `tns-csi-api` (`uid: 3100`) | `truenas-csi-api` (`uid: 3101`) | `api` (`uid: 3002`, **locked**) |
-| TrueNAS Group | `tns-csi-api` (`gid: 3100`) | `truenas-csi-api` (`gid: 3101`) | `api` (`gid: 3002`, no aux groups) |
-| TrueNAS Privilege | `TNS CSI Driver Admin` | `TrueNAS CSI Driver Admin` | None (removed from `builtin_administrators`) |
-| TrueNAS Role | `FULL_ADMIN` (`web_shell: false`) | `FULL_ADMIN` (`web_shell: false`) | None |
-| TrueNAS API Key Name | `tns-csi-driver` | `truenas-csi-driver` | Revoked (`csi-driver-rotated`, `truenas-csi-official`) |
-| Auth Method | `auth.login_ex` (`username` + `api-key`) | API key WebSocket auth | Disabled |
-| Live K8s Secret | `tns-csi/tns-csi-secret` | `truenas-csi/truenas-api-credentials` | None |
-| Vault Backup (KV v2) | `secret/homelab/tns-csi/common` | `secret/homelab/truenas-csi/common` | None |
-| StorageClasses | `tns-nvmeof-nvme`, `tns-nfs-nvme` | `truenas-nfs-bulk`, `truenas-nfs-hdd`, `truenas-iscsi-nvme` | None |
+| Component            | `tns-csi` (`v0.24.1`)                    | `truenas-csi` (`v1.4.0`)                                    | Legacy `api`                                           |
+| :------------------- | :--------------------------------------- | :---------------------------------------------------------- | :----------------------------------------------------- |
+| TrueNAS User         | `tns-csi-api` (`uid: 3100`)              | `truenas-csi-api` (`uid: 3101`)                             | `api` (`uid: 3002`, **locked**)                        |
+| TrueNAS Group        | `tns-csi-api` (`gid: 3100`)              | `truenas-csi-api` (`gid: 3101`)                             | `api` (`gid: 3002`, no aux groups)                     |
+| TrueNAS Privilege    | `TNS CSI Driver Admin`                   | `TrueNAS CSI Driver Admin`                                  | None (removed from `builtin_administrators`)           |
+| TrueNAS Role         | `FULL_ADMIN` (`web_shell: false`)        | `FULL_ADMIN` (`web_shell: false`)                           | None                                                   |
+| TrueNAS API Key Name | `tns-csi-driver`                         | `truenas-csi-driver`                                        | Revoked (`csi-driver-rotated`, `truenas-csi-official`) |
+| Auth Method          | `auth.login_ex` (`username` + `api-key`) | API key WebSocket auth                                      | Disabled                                               |
+| Live K8s Secret      | `tns-csi/tns-csi-secret`                 | `truenas-csi/truenas-api-credentials`                       | None                                                   |
+| Vault Backup (KV v2) | `secret/homelab/tns-csi/common`          | `secret/homelab/truenas-csi/common`                         | None                                                   |
+| StorageClasses       | `tns-nvmeof-nvme`, `tns-nfs-nvme`        | `truenas-nfs-bulk`, `truenas-nfs-hdd`, `truenas-iscsi-nvme` | None                                                   |
 
 ## Security & Least-Privilege Rationale
 

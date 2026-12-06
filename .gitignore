@@ -30,3 +30,7 @@ okd-install-dir/auth/kubeconfig
 
 # Local TrueNAS compose file with active secrets
 truenas/minio-compose.yaml
+
+# Python bytecode
+__pycache__/
+*.pyc
