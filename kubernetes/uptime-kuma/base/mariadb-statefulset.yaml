@@ -47,6 +47,8 @@ spec:
                   key: mariadb-password
             - name: MARIADB_DATABASE
               value: kuma
+            - name: MARIADB_AUTO_UPGRADE
+              value: "1"
           ports:
             - name: mysql
               containerPort: 3306
