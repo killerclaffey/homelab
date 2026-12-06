@@ -1,0 +1,118 @@
+# Declarative TrueNAS RBAC specification for Kubernetes CSI drivers.
+# Reconcile with: python3 truenas/rbac/reconcile.py --diff|--apply
+#
+# SECURITY: Never put API keys, passwords, or tokens in this file.
+# Key values are minted via `reconcile.py --ensure-keys` / `--rotate-key`
+# and written in-memory directly to Kubernetes Secrets and Vault.
+target:
+  ssh_host: truenas_admin@nas.claffey.cloud
+  truenas_url: wss://10.0.20.2/api/current
+  truenas_host: 10.0.20.2
+
+vault:
+  namespace: vault
+  pod: vault-0
+  container: vault
+  addr: http://127.0.0.1:8200
+  token_secret: vault-unseal-keys
+  token_key: ROOT_TOKEN
+
+groups:
+  - name: tns-csi-api
+    gid: 3100
+    smb: false
+    sudo_commands: []
+    sudo_commands_nopasswd: []
+  - name: truenas-csi-api
+    gid: 3101
+    smb: false
+    sudo_commands: []
+    sudo_commands_nopasswd: []
+
+privileges:
+  # TrueNAS 28 only exposes 4 assignable top-level roles (FULL_ADMIN,
+  # SHARING_ADMIN, REPLICATION_ADMIN, READONLY_ADMIN). DATASET_DELETE and
+  # SNAPSHOT_DELETE are internal-only and excluded from SHARING_ADMIN, so
+  # FULL_ADMIN with web_shell=false is the tightest working CSI privilege.
+  # Separate per-driver privileges let each driver narrow independently once
+  # TrueNAS adds granular storage-delete roles.
+  - name: TNS CSI Driver Admin
+    roles:
+      - FULL_ADMIN
+    local_groups:
+      - tns-csi-api
+    web_shell: false
+  - name: TrueNAS CSI Driver Admin
+    roles:
+      - FULL_ADMIN
+    local_groups:
+      - truenas-csi-api
+    web_shell: false
+
+users:
+  - username: tns-csi-api
+    uid: 3100
+    full_name: TNS CSI Driver API
+    primary_group: tns-csi-api
+    auxiliary_groups: []
+    shell: /usr/sbin/nologin
+    password_disabled: true
+    locked: false
+    smb: false
+    sudo_commands: []
+    sudo_commands_nopasswd: []
+  - username: truenas-csi-api
+    uid: 3101
+    full_name: TrueNAS CSI Driver API
+    primary_group: truenas-csi-api
+    auxiliary_groups: []
+    shell: /usr/sbin/nologin
+    password_disabled: true
+    locked: false
+    smb: false
+    sudo_commands: []
+    sudo_commands_nopasswd: []
+  # Legacy shared CSI account — retained locked (no groups/roles) for audit trail.
+  - username: api
+    uid: 3002
+    full_name: api
+    primary_group: api
+    auxiliary_groups: []
+    shell: /usr/sbin/nologin
+    password_disabled: true
+    locked: true
+    smb: false
+    sudo_commands: []
+    sudo_commands_nopasswd: []
+
+api_keys:
+  - name: tns-csi-driver
+    username: tns-csi-api
+    k8s_secret:
+      namespace: tns-csi
+      name: tns-csi-secret
+      api_key_field: api-key
+      extra_fields:
+        url: wss://10.0.20.2/api/current
+        username: tns-csi-api
+    vault_path: secret/homelab/tns-csi/common
+    rollout_targets:
+      - deploy/tns-csi-driver-controller
+      - ds/tns-csi-driver-node
+  - name: truenas-csi-driver
+    username: truenas-csi-api
+    k8s_secret:
+      namespace: truenas-csi
+      name: truenas-api-credentials
+      api_key_field: api-key
+      extra_fields:
+        host: 10.0.20.2
+    vault_path: secret/homelab/truenas-csi/common
+    rollout_targets:
+      - deploy/truenas-csi-controller
+      - ds/truenas-csi-node
+
+# Legacy API keys to delete when running `--prune-keys` after cutover verification.
+absent_keys:
+  - csi-driver-rotated
+  - truenas-csi-official
