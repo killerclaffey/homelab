@@ -115,6 +115,10 @@ spec:
         app: nvme-multipath-sync
     spec:
       serviceAccountName: thunderbolt-storage-sa
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      restartPolicy: Always
+      schedulerName: default-scheduler
       hostNetwork: true
       hostPID: true
       dnsPolicy: ClusterFirstWithHostNet
@@ -130,7 +134,7 @@ spec:
         - operator: Exists
       containers:
         - name: nvme-multipath-sync
-          image: docker.io/bfenski/tns-csi:v0.17.6
+          image: docker.io/bfenski/tns-csi:v0.24.1@sha256:4ce96d24b084f60ed29a3cfb77394453e070988758f6473e81607357742645c2
           imagePullPolicy: IfNotPresent
           command: ["/bin/sh", "/scripts/sync-multipath.sh"]
           env:
@@ -146,6 +150,14 @@ spec:
               value: "queue-depth"
           securityContext:
             privileged: true
+            allowPrivilegeEscalation: true
+            readOnlyRootFilesystem: false
+            runAsNonRoot: false
+            capabilities:
+              add:
+                - SYS_ADMIN
+            seccompProfile:
+              type: RuntimeDefault
           resources:
             requests:
               cpu: 10m
