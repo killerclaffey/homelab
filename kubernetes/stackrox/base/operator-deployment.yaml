@@ -52,7 +52,7 @@ spec:
                   containerName: manager
                   divisor: "0"
                   resource: limits.memory
-          image: "quay.io/stackrox-io/stackrox-operator:5.0.0@sha256:ed30ab7a5e2a6d57ee734a86082e6fa6f8fc955124e8f8f31465c6b4dd6d9802"
+          image: "quay.io/stackrox-io/stackrox-operator:5.0.1@sha256:c934a8d88170bc77d840fb7416019ccad88e09ccd99c63cbde4919944a5a7c24"
           imagePullPolicy: IfNotPresent
           livenessProbe:
             failureThreshold: 3
