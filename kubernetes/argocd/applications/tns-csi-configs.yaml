@@ -31,3 +31,4 @@ spec:
       name: tns-csi-secret
       jsonPointers:
         - /data
+        - /stringData
