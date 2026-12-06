@@ -25,3 +25,9 @@ spec:
       - RespectIgnoreDifferences=true
       - ServerSideApply=true
       - CreateNamespace=true
+  ignoreDifferences:
+    - group: ""
+      kind: Secret
+      name: tns-csi-secret
+      jsonPointers:
+        - /data
