@@ -33,7 +33,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: 9router
-          image: docker.io/decolua/9router:0.5.123@sha256:b5f68a9d0f89a805f574b32ed00103a7f205ae0ddaa4e508ad6440e58a9bd07b
+          image: docker.io/decolua/9router:0.5.128@sha256:1e9fd8d38d668f209ffccb9259a2548d6f456ac706f2139fe94ae222fd6eba21
           imagePullPolicy: IfNotPresent
           command: ["node", "custom-server.js"]
           env:
