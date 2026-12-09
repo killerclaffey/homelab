@@ -13,7 +13,7 @@ spec:
   template:
     metadata:
       annotations:
-        kubectl.kubernetes.io/restartedAt: "2026-09-08T21:22:00-04:00"
+        kubectl.kubernetes.io/restartedAt: "2026-12-09T06:25:00-05:00"
       labels:
         app: homepage
     spec:
