@@ -93,6 +93,10 @@ data:
             icon: sh-nextcloud
             href: https://nextcloud.apps.okd.claffey.cloud
             description: Private Cloud Storage & Collaboration
+        - Ghostfolio:
+            icon: sh-ghostfolio
+            href: https://ghostfolio.apps.okd.claffey.cloud
+            description: Wealth Management & Portfolio Tracker
 
         - Weather:
             icon: mdi-weather-partly-cloudy

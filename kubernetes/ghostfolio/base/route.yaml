@@ -1,0 +1,23 @@
+apiVersion: route.openshift.io/v1
+kind: Route
+metadata:
+  name: ghostfolio
+  namespace: ghostfolio
+  annotations:
+    argocd.argoproj.io/sync-wave: "3"
+    haproxy.router.openshift.io/hsts_header: "max-age=31536000;preload"
+  labels:
+    app.kubernetes.io/name: ghostfolio
+    app.kubernetes.io/instance: ghostfolio
+spec:
+  host: ghostfolio.apps.okd.claffey.cloud
+  port:
+    targetPort: http
+  tls:
+    insecureEdgeTerminationPolicy: Redirect
+    termination: edge
+  to:
+    kind: Service
+    name: ghostfolio
+    weight: 100
+  wildcardPolicy: None

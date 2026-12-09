@@ -31,5 +31,6 @@ resources:
   - platform-hardening.yaml
   - 9router.yaml
   - nextcloud-fpm.yaml
+  - ghostfolio.yaml
   - tailscale.yaml
   - amd-gpu.yaml
