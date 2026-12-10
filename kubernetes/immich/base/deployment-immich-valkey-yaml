@@ -38,7 +38,7 @@ spec:
           value: http://immich-machine-learning:3003
         - name: REDIS_HOSTNAME
           value: immich-valkey
-        image: quay.io/sclorg/valkey-8-c10s:c10s@sha256:fbb3128fcbdc8bd59cca8f082ba7f366d72f82e5e3527e3ed6bf5b4aba9b9d78
+        image: quay.io/sclorg/valkey-8-c10s:c10s@sha256:10217f7eec937b38290f6099bf5ab1171189b57ff05549a20832d0b8dd9ac5eb
         imagePullPolicy: IfNotPresent
         livenessProbe:
           exec:
