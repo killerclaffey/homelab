@@ -30,6 +30,12 @@ spec:
           envFrom:
             - configMapRef:
                 name: mailu-config
+          env:
+            - name: SECRET_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: mailu-secrets
+                  key: SECRET_KEY
           ports:
             - containerPort: 11332
               name: rspamd-proxy

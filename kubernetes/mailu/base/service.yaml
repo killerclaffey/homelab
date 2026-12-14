@@ -93,10 +93,10 @@ spec:
     app.kubernetes.io/component: imap
   ports:
     - name: imap
-      port: 10143
+      port: 143
       targetPort: imap
     - name: imaps
-      port: 10993
+      port: 993
       targetPort: imaps
     - name: managesieve
       port: 4190

@@ -30,10 +30,16 @@ spec:
           envFrom:
             - configMapRef:
                 name: mailu-config
+          env:
+            - name: SECRET_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: mailu-secrets
+                  key: SECRET_KEY
           ports:
-            - containerPort: 10143
+            - containerPort: 143
               name: imap
-            - containerPort: 10993
+            - containerPort: 993
               name: imaps
             - containerPort: 4190
               name: managesieve
@@ -46,6 +52,7 @@ spec:
                 - CHOWN
                 - DAC_OVERRIDE
                 - FOWNER
+                - NET_BIND_SERVICE
                 - SETGID
                 - SETUID
               drop:
