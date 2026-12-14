@@ -19,10 +19,10 @@ allowedCapabilities:
   - SETGID
   - SETUID
   - SYS_CHROOT
-defaultAddCapabilities: null
+defaultAddCapabilities: []
 fsGroup:
   type: RunAsAny
-priority: null
+priority: 0
 readOnlyRootFilesystem: false
 requiredDropCapabilities:
   - ALL
