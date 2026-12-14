@@ -9,6 +9,10 @@ data:
   DOMAIN: "claffey.cloud"
   HOSTNAMES: "mail.claffey.cloud,admin.apps.okd.claffey.cloud,webmail.apps.okd.claffey.cloud,autoconfig.claffey.cloud,autodiscover.claffey.cloud,autoconfig.bikely.pro,autodiscover.bikely.pro,autoconfig.babyly.pro,autodiscover.babyly.pro,autoconfig.lifely.pro,autodiscover.lifely.pro,autoconfig.ryanclaffey.com,autodiscover.ryanclaffey.com"
   POSTMASTER: "postmaster"
+  INITIAL_ADMIN_ACCOUNT: "admin"
+  INITIAL_ADMIN_DOMAIN: "claffey.cloud"
+  INITIAL_ADMIN_MODE: "ifmissing"
+  MAILU_HELM_CHART: "true" # Required on CRI-O/OKD where /.dockerenv does not exist
   MESSAGE_SIZE_LIMIT: "50000000"
   TLS_FLAVOR: "mail" # Front proxies TLS termination using mounted certs
   OUTBOUND_TLS_LEVEL: "encrypt" # Enforce STARTTLS to outbound SMTP relay (SMTP2GO :587)
