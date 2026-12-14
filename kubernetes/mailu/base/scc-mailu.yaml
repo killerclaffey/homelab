@@ -22,6 +22,7 @@ allowedCapabilities:
 defaultAddCapabilities: []
 fsGroup:
   type: RunAsAny
+priority: 0
 readOnlyRootFilesystem: false
 requiredDropCapabilities:
   - ALL
