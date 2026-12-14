@@ -121,7 +121,7 @@ spec:
   ports:
     - name: smtp
       port: 25
-      targetPort: smtp-internal
+      targetPort: smtp
     - name: smtp-internal
       port: 10025
       targetPort: smtp-internal

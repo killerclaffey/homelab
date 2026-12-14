@@ -11,6 +11,7 @@ resources:
   - cert-manager-issuer.yaml
   - cert-manager-certificate.yaml
   - configmap.yaml
+  - configmap-unbound.yaml
   - deployment-redis.yaml
   - deployment-admin.yaml
   - deployment-front.yaml
