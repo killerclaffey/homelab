@@ -57,6 +57,9 @@ spec:
     app.kubernetes.io/component: admin
   ports:
     - name: http
+      port: 8080
+      targetPort: http
+    - name: http-legacy
       port: 80
       targetPort: http
 ---
