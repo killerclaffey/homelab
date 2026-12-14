@@ -10,20 +10,25 @@ This guide documents the Cloudflare DNS, cert-manager DNS-01, OPNsense HAProxy, 
 
 ---
 
-## 🔐 1. Cloudflare API Token for cert-manager (DNS-01 ACME Challenge)
+## 🔐 1. Dedicated Least-Privilege Cloudflare API Token (Namespace-Scoped Issuer)
 
-The `Certificate` resource in `kubernetes/mailu/base/cert-manager-certificate.yaml` uses the cluster-wide `ClusterIssuer` (`letsencrypt-prod`) to issue a single multi-domain SAN certificate covering `mail.claffey.cloud` plus `autoconfig.<domain>` and `autodiscover.<domain>` for all 5 domains.
+The `Certificate` resource in `kubernetes/mailu/base/cert-manager-certificate.yaml` uses a **dedicated, namespace-scoped `Issuer`** (`mailu-letsencrypt-prod` in `kubernetes/mailu/base/cert-manager-issuer.yaml`) rather than the cluster-wide `ClusterIssuer`. This isolates Mailu's 5-domain DNS-01 token strictly inside the `mailu` namespace so no other namespace can use it.
 
-> ⚠️ **Namespace & Zone Scope**: A `ClusterIssuer` reads its Cloudflare API token Secret from the **`cert-manager` namespace** (not `mailu`). Ensure the token used by `letsencrypt-prod` has **All zones** (or explicitly includes all 5 zones listed above).
+### Required Cloudflare API Token Permissions (Least Privilege)
 
-### Required Cloudflare API Token Permissions
-
-1. Log into [Cloudflare Dashboard](https://dash.cloudflare.com/) -> **My Profile** -> **API Tokens**.
-2. Verify or create a token with:
+1. Log into [Cloudflare Dashboard](https://dash.cloudflare.com/) -> **My Profile** -> **API Tokens** -> **Create Token** -> **Create Custom Token**.
+2. Name: `okd-mailu-cert-manager-dns01`
+3. **Permissions** (only these two):
    - `Zone` | `DNS` | `Edit`
    - `Zone` | `Zone` | `Read`
-3. **Zone Resources**: `Include` | `All zones` (covering `claffey.cloud`, `bikely.pro`, `babyly.pro`, `lifely.pro`, and `ryanclaffey.com`).
-4. Optionally store a copy in Vault (`secret/cert-manager/cloudflare`) via `./scripts/setup-vault-mailu.sh` and ensure the `cert-manager` namespace secret referenced by `ClusterIssuer/letsencrypt-prod` matches.
+4. **Zone Resources** (explicitly enumerate only the 5 Mailu zones — do **not** select "All zones"):
+   - `Include` | `Specific zone` | `claffey.cloud`
+   - `Include` | `Specific zone` | `bikely.pro`
+   - `Include` | `Specific zone` | `babyly.pro`
+   - `Include` | `Specific zone` | `lifely.pro`
+   - `Include` | `Specific zone` | `ryanclaffey.com`
+5. _(Recommended)_ **Client IP Address Filtering**: `Is in` -> `50.4.0.123/32` (your OPNsense WAN IP).
+6. Store the token directly in Vault at `secret/mailu/cloudflare` (`api-token`) via `./scripts/setup-vault-mailu.sh` (or `vault kv put secret/mailu/cloudflare api-token=<TOKEN>`). `ExternalSecret/mailu-cloudflare-dns` syncs it exclusively to `mailu/mailu-cloudflare-api-token`.
 
 ---
 

@@ -8,8 +8,8 @@ metadata:
 spec:
   secretName: mailu-certs-tls
   issuerRef:
-    name: letsencrypt-prod
-    kind: ClusterIssuer
+    name: mailu-letsencrypt-prod
+    kind: Issuer
   dnsNames:
     - mail.claffey.cloud
     - autoconfig.claffey.cloud

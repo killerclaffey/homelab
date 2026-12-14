@@ -5,7 +5,7 @@
 # Vault Paths:
 #   - secret/mailu/config
 #   - secret/mailu/relay
-#   - secret/cert-manager/cloudflare
+#   - secret/mailu/cloudflare
 # ==============================================================================
 
 set -euo pipefail
@@ -15,7 +15,7 @@ export VAULT_ADDR="${VAULT_ADDR:-https://vault.apps.okd.claffey.cloud}"
 
 CONFIG_PATH="secret/mailu/config"
 RELAY_PATH="secret/mailu/relay"
-CF_PATH="secret/cert-manager/cloudflare"
+CF_PATH="secret/mailu/cloudflare"
 
 echo "=================================================================="
 echo "               Mailu Vault Secrets Setup Helper                   "
@@ -78,10 +78,10 @@ if [[ -z "${RELAYPASSWORD}" ]]; then
   echo ""
 fi
 
-# 3. Cloudflare API Token
+# 3. Dedicated Least-Privilege Cloudflare API Token (5 Mailu zones only)
 CF_API_TOKEN="${CF_API_TOKEN:-}"
 if [[ -z "${CF_API_TOKEN}" ]]; then
-  read -rsp "Enter Cloudflare API Token for cert-manager DNS-01 [optional]: " CF_API_TOKEN
+  read -rsp "Enter Dedicated Mailu Cloudflare API Token (5 zones DNS:Edit + Zone:Read) [optional]: " CF_API_TOKEN
   echo ""
 fi
 

@@ -3,9 +3,12 @@ kind: Kustomization
 namespace: mailu
 resources:
   - namespace.yaml
+  - serviceaccount.yaml
+  - scc-mailu.yaml
   - external-secret.yaml
   - cnpg-cluster.yaml
   - pvc-mail-storage.yaml
+  - cert-manager-issuer.yaml
   - cert-manager-certificate.yaml
   - configmap.yaml
   - deployment-redis.yaml
@@ -17,4 +20,3 @@ resources:
   - deployment-snappymail.yaml
   - service.yaml
   - servicemonitor.yaml
-  - rolebinding-anyuid.yaml

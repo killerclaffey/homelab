@@ -18,6 +18,7 @@ spec:
         app.kubernetes.io/name: mailu
         app.kubernetes.io/component: antispam
     spec:
+      serviceAccountName: mailu-workload
       automountServiceAccountToken: false
       dnsPolicy: ClusterFirst
       enableServiceLinks: false
@@ -37,11 +38,18 @@ spec:
           securityContext:
             allowPrivilegeEscalation: false
             capabilities:
+              add:
+                - CHOWN
+                - DAC_OVERRIDE
+                - FOWNER
+                - SETGID
+                - SETUID
               drop:
                 - ALL
             privileged: false
             readOnlyRootFilesystem: false
             runAsNonRoot: false
+            runAsUser: 0
             seccompProfile:
               type: RuntimeDefault
           volumeMounts:
