@@ -18,6 +18,7 @@ allowedCapabilities:
   - NET_BIND_SERVICE
   - SETGID
   - SETUID
+  - SYS_CHROOT
 defaultAddCapabilities: null
 fsGroup:
   type: RunAsAny

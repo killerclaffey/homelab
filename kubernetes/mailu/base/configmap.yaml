@@ -47,6 +47,7 @@ data:
   PORT_POP3S: "10995"
 
   # Service Addresses
+  FRONT_ADDRESS: "mailu-front"
   ADMIN_ADDRESS: "mailu-admin"
   ANTISPAM_ADDRESS: "mailu-antispam"
   IMAP_ADDRESS: "mailu-imap"
