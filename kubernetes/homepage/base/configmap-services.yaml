@@ -97,6 +97,14 @@ data:
             icon: sh-ghostfolio
             href: https://ghostfolio.apps.okd.claffey.cloud
             description: Wealth Management & Portfolio Tracker
+        - Mailu Admin:
+            icon: sh-mailu
+            href: https://admin.apps.okd.claffey.cloud
+            description: Mail Server Management & Domains
+        - Webmail:
+            icon: mdi-email-outline
+            href: https://webmail.apps.okd.claffey.cloud
+            description: Snappymail Webmail Client
 
         - Weather:
             icon: mdi-weather-partly-cloudy

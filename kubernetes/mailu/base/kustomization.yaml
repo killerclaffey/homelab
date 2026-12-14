@@ -1,0 +1,20 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: mailu
+resources:
+  - namespace.yaml
+  - external-secret.yaml
+  - cnpg-cluster.yaml
+  - pvc-mail-storage.yaml
+  - cert-manager-certificate.yaml
+  - configmap.yaml
+  - deployment-redis.yaml
+  - deployment-admin.yaml
+  - deployment-front.yaml
+  - deployment-imap.yaml
+  - deployment-smtp.yaml
+  - deployment-antispam.yaml
+  - deployment-snappymail.yaml
+  - service.yaml
+  - servicemonitor.yaml
+  - rolebinding-anyuid.yaml

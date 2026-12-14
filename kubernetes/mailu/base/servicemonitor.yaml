@@ -1,0 +1,16 @@
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: mailu-monitor
+  namespace: mailu
+  labels:
+    app.kubernetes.io/name: mailu
+    release: prometheus
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: mailu
+  endpoints:
+    - port: rspamd-ctrl
+      path: /metrics
+      interval: 30s

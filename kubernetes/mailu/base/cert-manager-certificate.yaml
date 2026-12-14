@@ -1,0 +1,24 @@
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: mailu-certs
+  namespace: mailu
+  annotations:
+    argocd.argoproj.io/sync-options: SkipDryRunOnMissingResource=true
+spec:
+  secretName: mailu-certs-tls
+  issuerRef:
+    name: letsencrypt-prod
+    kind: ClusterIssuer
+  dnsNames:
+    - mail.claffey.cloud
+    - autoconfig.claffey.cloud
+    - autodiscover.claffey.cloud
+    - autoconfig.bikely.pro
+    - autodiscover.bikely.pro
+    - autoconfig.babyly.pro
+    - autodiscover.babyly.pro
+    - autoconfig.lifely.pro
+    - autodiscover.lifely.pro
+    - autoconfig.ryanclaffey.com
+    - autodiscover.ryanclaffey.com

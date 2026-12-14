@@ -1,0 +1,262 @@
+apiVersion: route.openshift.io/v1
+kind: Route
+metadata:
+  name: mailu-admin
+  namespace: mailu
+  labels:
+    app.kubernetes.io/name: mailu
+    app.kubernetes.io/component: admin
+spec:
+  host: admin.apps.okd.claffey.cloud
+  to:
+    kind: Service
+    name: mailu-front
+    weight: 100
+  port:
+    targetPort: http
+  tls:
+    termination: edge
+    insecureEdgeTerminationPolicy: Redirect
+---
+apiVersion: route.openshift.io/v1
+kind: Route
+metadata:
+  name: mailu-webmail
+  namespace: mailu
+  labels:
+    app.kubernetes.io/name: mailu
+    app.kubernetes.io/component: snappymail
+spec:
+  host: webmail.apps.okd.claffey.cloud
+  to:
+    kind: Service
+    name: mailu-front
+    weight: 100
+  port:
+    targetPort: http
+  tls:
+    termination: edge
+    insecureEdgeTerminationPolicy: Redirect
+---
+# Public client autoconfig / autodiscover routes for all 5 Cloudflare domains.
+# Excluded from external-dns so Cloudflare's public WAN records (50.4.0.123) are
+# not overwritten with internal router-default.apps.okd.claffey.cloud CNAMEs.
+apiVersion: route.openshift.io/v1
+kind: Route
+metadata:
+  name: mailu-autoconfig-claffey-cloud
+  namespace: mailu
+  annotations:
+    external-dns.alpha.kubernetes.io/exclude: "true"
+  labels:
+    app.kubernetes.io/name: mailu
+    app.kubernetes.io/component: front
+spec:
+  host: autoconfig.claffey.cloud
+  to:
+    kind: Service
+    name: mailu-front
+    weight: 100
+  port:
+    targetPort: http
+  tls:
+    termination: edge
+    insecureEdgeTerminationPolicy: Redirect
+---
+apiVersion: route.openshift.io/v1
+kind: Route
+metadata:
+  name: mailu-autodiscover-claffey-cloud
+  namespace: mailu
+  annotations:
+    external-dns.alpha.kubernetes.io/exclude: "true"
+  labels:
+    app.kubernetes.io/name: mailu
+    app.kubernetes.io/component: front
+spec:
+  host: autodiscover.claffey.cloud
+  to:
+    kind: Service
+    name: mailu-front
+    weight: 100
+  port:
+    targetPort: http
+  tls:
+    termination: edge
+    insecureEdgeTerminationPolicy: Redirect
+---
+apiVersion: route.openshift.io/v1
+kind: Route
+metadata:
+  name: mailu-autoconfig-bikely-pro
+  namespace: mailu
+  annotations:
+    external-dns.alpha.kubernetes.io/exclude: "true"
+  labels:
+    app.kubernetes.io/name: mailu
+    app.kubernetes.io/component: front
+spec:
+  host: autoconfig.bikely.pro
+  to:
+    kind: Service
+    name: mailu-front
+    weight: 100
+  port:
+    targetPort: http
+  tls:
+    termination: edge
+    insecureEdgeTerminationPolicy: Redirect
+---
+apiVersion: route.openshift.io/v1
+kind: Route
+metadata:
+  name: mailu-autodiscover-bikely-pro
+  namespace: mailu
+  annotations:
+    external-dns.alpha.kubernetes.io/exclude: "true"
+  labels:
+    app.kubernetes.io/name: mailu
+    app.kubernetes.io/component: front
+spec:
+  host: autodiscover.bikely.pro
+  to:
+    kind: Service
+    name: mailu-front
+    weight: 100
+  port:
+    targetPort: http
+  tls:
+    termination: edge
+    insecureEdgeTerminationPolicy: Redirect
+---
+apiVersion: route.openshift.io/v1
+kind: Route
+metadata:
+  name: mailu-autoconfig-babyly-pro
+  namespace: mailu
+  annotations:
+    external-dns.alpha.kubernetes.io/exclude: "true"
+  labels:
+    app.kubernetes.io/name: mailu
+    app.kubernetes.io/component: front
+spec:
+  host: autoconfig.babyly.pro
+  to:
+    kind: Service
+    name: mailu-front
+    weight: 100
+  port:
+    targetPort: http
+  tls:
+    termination: edge
+    insecureEdgeTerminationPolicy: Redirect
+---
+apiVersion: route.openshift.io/v1
+kind: Route
+metadata:
+  name: mailu-autodiscover-babyly-pro
+  namespace: mailu
+  annotations:
+    external-dns.alpha.kubernetes.io/exclude: "true"
+  labels:
+    app.kubernetes.io/name: mailu
+    app.kubernetes.io/component: front
+spec:
+  host: autodiscover.babyly.pro
+  to:
+    kind: Service
+    name: mailu-front
+    weight: 100
+  port:
+    targetPort: http
+  tls:
+    termination: edge
+    insecureEdgeTerminationPolicy: Redirect
+---
+apiVersion: route.openshift.io/v1
+kind: Route
+metadata:
+  name: mailu-autoconfig-lifely-pro
+  namespace: mailu
+  annotations:
+    external-dns.alpha.kubernetes.io/exclude: "true"
+  labels:
+    app.kubernetes.io/name: mailu
+    app.kubernetes.io/component: front
+spec:
+  host: autoconfig.lifely.pro
+  to:
+    kind: Service
+    name: mailu-front
+    weight: 100
+  port:
+    targetPort: http
+  tls:
+    termination: edge
+    insecureEdgeTerminationPolicy: Redirect
+---
+apiVersion: route.openshift.io/v1
+kind: Route
+metadata:
+  name: mailu-autodiscover-lifely-pro
+  namespace: mailu
+  annotations:
+    external-dns.alpha.kubernetes.io/exclude: "true"
+  labels:
+    app.kubernetes.io/name: mailu
+    app.kubernetes.io/component: front
+spec:
+  host: autodiscover.lifely.pro
+  to:
+    kind: Service
+    name: mailu-front
+    weight: 100
+  port:
+    targetPort: http
+  tls:
+    termination: edge
+    insecureEdgeTerminationPolicy: Redirect
+---
+apiVersion: route.openshift.io/v1
+kind: Route
+metadata:
+  name: mailu-autoconfig-ryanclaffey-com
+  namespace: mailu
+  annotations:
+    external-dns.alpha.kubernetes.io/exclude: "true"
+  labels:
+    app.kubernetes.io/name: mailu
+    app.kubernetes.io/component: front
+spec:
+  host: autoconfig.ryanclaffey.com
+  to:
+    kind: Service
+    name: mailu-front
+    weight: 100
+  port:
+    targetPort: http
+  tls:
+    termination: edge
+    insecureEdgeTerminationPolicy: Redirect
+---
+apiVersion: route.openshift.io/v1
+kind: Route
+metadata:
+  name: mailu-autodiscover-ryanclaffey-com
+  namespace: mailu
+  annotations:
+    external-dns.alpha.kubernetes.io/exclude: "true"
+  labels:
+    app.kubernetes.io/name: mailu
+    app.kubernetes.io/component: front
+spec:
+  host: autodiscover.ryanclaffey.com
+  to:
+    kind: Service
+    name: mailu-front
+    weight: 100
+  port:
+    targetPort: http
+  tls:
+    termination: edge
+    insecureEdgeTerminationPolicy: Redirect
