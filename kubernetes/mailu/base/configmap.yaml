@@ -50,11 +50,11 @@ data:
   PORT_POP3: "10110"
   PORT_POP3S: "10995"
 
-  # Service Addresses
-  FRONT_ADDRESS: "mailu-front"
-  ADMIN_ADDRESS: "mailu-admin"
-  ANTISPAM_ADDRESS: "mailu-antispam"
-  IMAP_ADDRESS: "mailu-imap"
-  REDIS_ADDRESS: "mailu-redis"
-  SMTP_ADDRESS: "mailu-smtp"
-  WEBMAIL_ADDRESS: "mailu-webmail"
+  # Service Addresses (FQDN required for nginx resolver on Kubernetes/OKD)
+  FRONT_ADDRESS: "mailu-front.mailu.svc.cluster.local"
+  ADMIN_ADDRESS: "mailu-admin.mailu.svc.cluster.local"
+  ANTISPAM_ADDRESS: "mailu-antispam.mailu.svc.cluster.local"
+  IMAP_ADDRESS: "mailu-imap.mailu.svc.cluster.local"
+  REDIS_ADDRESS: "mailu-redis.mailu.svc.cluster.local"
+  SMTP_ADDRESS: "mailu-smtp.mailu.svc.cluster.local"
+  WEBMAIL_ADDRESS: "mailu-webmail.mailu.svc.cluster.local"
