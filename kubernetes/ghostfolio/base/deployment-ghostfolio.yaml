@@ -28,7 +28,7 @@ spec:
         - name: gitlab-registry-pull-secret
       containers:
         - name: ghostfolio
-          image: registry.apps.okd.claffey.cloud/rclaffey/homelab/ghostfolio:3.103.0-ba02cd822@sha256:567634a44f7f9c4d57f32c8dfaf6a3ce30b8b415869674a3a18b106518597cf5
+          image: registry.apps.okd.claffey.cloud/rclaffey/homelab/ghostfolio:3.103.0-ba02cd822-tax-timeout@sha256:36382b4a6dc3f7a5a3778987c85a11b740205f9802ac071c6f69072a46df8e5a
           imagePullPolicy: IfNotPresent
           env:
             - name: DATABASE_URL
