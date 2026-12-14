@@ -1,0 +1,78 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mailu-admin
+  namespace: mailu
+  labels:
+    app.kubernetes.io/name: mailu
+    app.kubernetes.io/component: admin
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: mailu
+      app.kubernetes.io/component: admin
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: mailu
+        app.kubernetes.io/component: admin
+    spec:
+      automountServiceAccountToken: false
+      dnsPolicy: ClusterFirst
+      enableServiceLinks: false
+      restartPolicy: Always
+      schedulerName: default-scheduler
+      containers:
+        - name: admin
+          image: ghcr.io/mailu/admin:2.0@sha256:dfe3f5211adff42a372449cca84343c478aed6ebe218732e4c8f4a36c89c7f66
+          envFrom:
+            - configMapRef:
+                name: mailu-config
+          env:
+            - name: SECRET_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: mailu-secrets
+                  key: SECRET_KEY
+            - name: INITIAL_ADMIN_PW
+              valueFrom:
+                secretKeyRef:
+                  name: mailu-secrets
+                  key: INITIAL_ADMIN_PW
+            - name: DB_PW
+              valueFrom:
+                secretKeyRef:
+                  name: mailu-secrets
+                  key: DB_PW
+          ports:
+            - containerPort: 80
+              name: http
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+            privileged: false
+            readOnlyRootFilesystem: false
+            runAsNonRoot: false
+            seccompProfile:
+              type: RuntimeDefault
+          volumeMounts:
+            - name: mail-storage
+              mountPath: /data
+              subPath: admin
+            - name: mail-storage
+              mountPath: /dkim
+              subPath: dkim
+          resources:
+            requests:
+              cpu: 50m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+      volumes:
+        - name: mail-storage
+          persistentVolumeClaim:
+            claimName: mail-storage

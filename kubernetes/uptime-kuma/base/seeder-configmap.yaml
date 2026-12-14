@@ -51,6 +51,8 @@ data:
     seed_monitor "Paperless-ngx" "https://paperless.apps.okd.claffey.cloud"
     seed_monitor "Nextcloud" "https://nextcloud.apps.okd.claffey.cloud"
     seed_monitor "Ghostfolio" "https://ghostfolio.apps.okd.claffey.cloud/api/v1/health"
+    seed_monitor "Mailu Admin" "https://admin.apps.okd.claffey.cloud" 1
+    seed_monitor "Webmail" "https://webmail.apps.okd.claffey.cloud" 1
     seed_monitor "Weather" "https://weather.apps.okd.claffey.cloud"
     seed_monitor "GitLab" "https://gitlab.apps.okd.claffey.cloud"
     seed_monitor "Uptime Kuma" "http://localhost:3001"
@@ -114,6 +116,8 @@ data:
     $MYSQL_CMD -e "INSERT INTO monitor_group (monitor_id, group_id, weight) SELECT id, 4, 5 FROM monitor WHERE name='Weather';"
     $MYSQL_CMD -e "INSERT INTO monitor_group (monitor_id, group_id, weight) SELECT id, 4, 6 FROM monitor WHERE name='Paperless-ngx';"
     $MYSQL_CMD -e "INSERT INTO monitor_group (monitor_id, group_id, weight) SELECT id, 4, 7 FROM monitor WHERE name='Ghostfolio';"
+    $MYSQL_CMD -e "INSERT INTO monitor_group (monitor_id, group_id, weight) SELECT id, 4, 8 FROM monitor WHERE name='Mailu Admin';"
+    $MYSQL_CMD -e "INSERT INTO monitor_group (monitor_id, group_id, weight) SELECT id, 4, 9 FROM monitor WHERE name='Webmail';"
 
     # Map monitors to External Services (Group 5)
     $MYSQL_CMD -e "INSERT INTO monitor_group (monitor_id, group_id, weight) SELECT id, 5, 1 FROM monitor WHERE name='Bikely Production';"

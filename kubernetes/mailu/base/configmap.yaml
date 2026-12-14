@@ -1,0 +1,54 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: mailu-config
+  namespace: mailu
+data:
+  # General configuration
+  LOG_LEVEL: "INFO"
+  DOMAIN: "claffey.cloud"
+  HOSTNAMES: "mail.claffey.cloud,admin.apps.okd.claffey.cloud,webmail.apps.okd.claffey.cloud,autoconfig.claffey.cloud,autodiscover.claffey.cloud,autoconfig.bikely.pro,autodiscover.bikely.pro,autoconfig.babyly.pro,autodiscover.babyly.pro,autoconfig.lifely.pro,autodiscover.lifely.pro,autoconfig.ryanclaffey.com,autodiscover.ryanclaffey.com"
+  POSTMASTER: "postmaster"
+  TLS_FLAVOR: "mail" # Front proxies TLS termination using mounted certs
+  OUTBOUND_TLS_LEVEL: "encrypt" # Enforce STARTTLS to outbound SMTP relay (SMTP2GO :587)
+  AUTH_RATELIMIT_IP: "5/hour"
+  AUTH_RATELIMIT_USER: "100/day"
+
+  # Enabled Services
+  ADMIN: "true"
+  WEBMAIL: "snappymail"
+  WEB_ADMIN: "/admin"
+  WEB_WEBMAIL: "/webmail"
+  RSPAMD: "true"
+
+  # Database configuration (PostgreSQL via CNPG)
+  DB_FLAVOR: "postgresql"
+  DB_USER: "mailu"
+  DB_NAME: "mailu"
+  DB_HOST: "mailu-postgres-rw.mailu.svc.cluster.local"
+  DB_PORT: "5432"
+
+  # Subnet / Network Security
+  SUBNET: "10.128.0.0/14" # OKD Pod CIDR range
+  SUBNET6: ""
+
+  # Antispam / Greylisting settings (Rspamd)
+  RSPAMD_GREYLISTING: "true"
+  RSPAMD_RATE_LIMIT: "true"
+
+  # Mail protocols
+  PORT_SMTP: "2525"
+  PORT_SMTPS: "10465"
+  PORT_SUBMISSION: "10587"
+  PORT_IMAP: "10143"
+  PORT_IMAPS: "10993"
+  PORT_POP3: "10110"
+  PORT_POP3S: "10995"
+
+  # Service Addresses
+  ADMIN_ADDRESS: "mailu-admin"
+  ANTISPAM_ADDRESS: "mailu-antispam"
+  IMAP_ADDRESS: "mailu-imap"
+  REDIS_ADDRESS: "mailu-redis"
+  SMTP_ADDRESS: "mailu-smtp"
+  WEBMAIL_ADDRESS: "mailu-webmail"
