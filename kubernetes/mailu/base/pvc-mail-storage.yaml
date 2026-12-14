@@ -9,7 +9,7 @@ metadata:
 spec:
   accessModes:
     - ReadWriteMany
-  storageClassName: tns-nfs
+  storageClassName: tns-nfs-nvme
   resources:
     requests:
       storage: 50Gi

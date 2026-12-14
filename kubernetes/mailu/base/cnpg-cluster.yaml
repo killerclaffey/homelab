@@ -4,13 +4,12 @@ metadata:
   name: mailu-postgres
   namespace: mailu
   annotations:
-    argocd.argoproj.io/sync-wave: "1"
     argocd.argoproj.io/sync-options: SkipDryRunOnMissingResource=true
   labels:
     app.kubernetes.io/instance: mailu
 spec:
   enablePDB: true
-  imageName: "ghcr.io/cloudnative-pg/postgresql:16.2"
+  imageName: "ghcr.io/cloudnative-pg/postgresql:18.3-system-trixie@sha256:006b7801eacd9706d6fb557520a414a7d938e4e71333da98695f6f03b20e4cee"
   instances: 2
   imagePullPolicy: IfNotPresent
   logLevel: info
@@ -22,14 +21,16 @@ spec:
     initdb:
       database: mailu
       owner: mailu
+      postInitSQL:
+        - GRANT CREATE ON SCHEMA public TO mailu;
   enableSuperuserAccess: false
   monitoring:
     enablePodMonitor: true
   storage:
-    storageClass: tns-nfs
+    storageClass: tns-nvmeof-nvme
     size: 10Gi
   walStorage:
-    storageClass: tns-nfs
+    storageClass: tns-nvmeof-nvme
     size: 5Gi
   resources:
     requests:

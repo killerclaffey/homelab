@@ -18,6 +18,7 @@ spec:
         app.kubernetes.io/name: mailu
         app.kubernetes.io/component: admin
     spec:
+      serviceAccountName: mailu-workload
       automountServiceAccountToken: false
       dnsPolicy: ClusterFirst
       enableServiceLinks: false
@@ -43,19 +44,27 @@ spec:
             - name: DB_PW
               valueFrom:
                 secretKeyRef:
-                  name: mailu-secrets
-                  key: DB_PW
+                  name: mailu-postgres-app
+                  key: password
           ports:
             - containerPort: 80
               name: http
           securityContext:
             allowPrivilegeEscalation: false
             capabilities:
+              add:
+                - CHOWN
+                - DAC_OVERRIDE
+                - FOWNER
+                - NET_BIND_SERVICE
+                - SETGID
+                - SETUID
               drop:
                 - ALL
             privileged: false
             readOnlyRootFilesystem: false
             runAsNonRoot: false
+            runAsUser: 0
             seccompProfile:
               type: RuntimeDefault
           volumeMounts:
