@@ -28,7 +28,7 @@ spec:
       schedulerName: default-scheduler
       containers:
         - name: stirling-pdf
-          image: docker.io/stirlingtools/stirling-pdf:3.5.0@sha256:d7ff3898302c226e2ff98668681c8dd158ecd248f35f2e36327bbeb772146f8a
+          image: docker.io/stirlingtools/stirling-pdf:3.6.1@sha256:7548b651caf3cffb3b4f93dbafb958fafea1f9e525383646d0bb627b9790f02f
           command: ["/bin/bash", "/custom/stirling-init.sh"]
           imagePullPolicy: Always
           ports:
