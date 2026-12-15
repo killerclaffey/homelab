@@ -49,7 +49,7 @@ spec:
           value: gitlab-nginx-ingress
         - name: PROMETHEUS_SERVICE_ACCOUNT
           value: gitlab-prometheus-server
-        image: registry.gitlab.com/gitlab-org/cloud-native/gitlab-operator:3.6.4@sha256:9b75c6b790f4eede0191dee08007b864a08f222b97234643701e6e0acaa425db
+        image: registry.gitlab.com/gitlab-org/cloud-native/gitlab-operator:3.6.5@sha256:28ca506e236577b38949b9809dc393603a40d916fde6b6f0681db29f5a411743
         imagePullPolicy: IfNotPresent
         livenessProbe:
           failureThreshold: 3
