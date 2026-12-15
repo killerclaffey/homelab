@@ -36,7 +36,12 @@ spec:
                   key: VALKEY_PASSWORD
           livenessProbe:
             exec:
-              command: ["sh", "-c", "REDISCLI_AUTH=\"$VALKEY_PASSWORD\" valkey-cli ping | grep PONG"]
+              command:
+                [
+                  "sh",
+                  "-c",
+                  'REDISCLI_AUTH="$VALKEY_PASSWORD" valkey-cli ping | grep PONG',
+                ]
             failureThreshold: 3
             initialDelaySeconds: 30
             periodSeconds: 10
@@ -44,7 +49,12 @@ spec:
             timeoutSeconds: 5
           readinessProbe:
             exec:
-              command: ["sh", "-c", "REDISCLI_AUTH=\"$VALKEY_PASSWORD\" valkey-cli ping | grep PONG"]
+              command:
+                [
+                  "sh",
+                  "-c",
+                  'REDISCLI_AUTH="$VALKEY_PASSWORD" valkey-cli ping | grep PONG',
+                ]
             failureThreshold: 3
             initialDelaySeconds: 5
             periodSeconds: 10
@@ -52,7 +62,12 @@ spec:
             timeoutSeconds: 5
           startupProbe:
             exec:
-              command: ["sh", "-c", "REDISCLI_AUTH=\"$VALKEY_PASSWORD\" valkey-cli ping | grep PONG"]
+              command:
+                [
+                  "sh",
+                  "-c",
+                  'REDISCLI_AUTH="$VALKEY_PASSWORD" valkey-cli ping | grep PONG',
+                ]
             failureThreshold: 30
             periodSeconds: 10
             successThreshold: 1
