@@ -18,6 +18,7 @@ spec:
         app.kubernetes.io/name: mailu
         app.kubernetes.io/component: redis
     spec:
+      serviceAccountName: mailu-redis
       automountServiceAccountToken: false
       dnsPolicy: ClusterFirst
       enableServiceLinks: false
@@ -26,6 +27,11 @@ spec:
       containers:
         - name: redis
           image: docker.io/library/redis:7-alpine@sha256:e4ee3e03ce8f75471f40937a7c6b2b0e500390b6812fcdf5cb32c01295ded446
+          args:
+            - --save
+            - ""
+            - --appendonly
+            - "no"
           ports:
             - containerPort: 6379
               name: redis
@@ -35,10 +41,13 @@ spec:
               drop:
                 - ALL
             privileged: false
-            readOnlyRootFilesystem: false
+            readOnlyRootFilesystem: true
             runAsNonRoot: true
             seccompProfile:
               type: RuntimeDefault
+          volumeMounts:
+            - name: data
+              mountPath: /data
           resources:
             requests:
               cpu: 25m
@@ -46,3 +55,24 @@ spec:
             limits:
               cpu: 500m
               memory: 512Mi
+          readinessProbe:
+            exec:
+              command:
+                - redis-cli
+                - ping
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            timeoutSeconds: 3
+            failureThreshold: 3
+          livenessProbe:
+            exec:
+              command:
+                - redis-cli
+                - ping
+            initialDelaySeconds: 15
+            periodSeconds: 20
+            timeoutSeconds: 3
+            failureThreshold: 3
+      volumes:
+        - name: data
+          emptyDir: {}

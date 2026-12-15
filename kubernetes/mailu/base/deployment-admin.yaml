@@ -92,6 +92,22 @@ spec:
             limits:
               cpu: 500m
               memory: 512Mi
+          readinessProbe:
+            httpGet:
+              path: /sso/login
+              port: http
+            initialDelaySeconds: 20
+            periodSeconds: 15
+            timeoutSeconds: 5
+            failureThreshold: 3
+          livenessProbe:
+            httpGet:
+              path: /sso/login
+              port: http
+            initialDelaySeconds: 45
+            periodSeconds: 30
+            timeoutSeconds: 5
+            failureThreshold: 3
         - name: unbound
           image: ghcr.io/mailu/unbound:2.0@sha256:65ce0821f56ada73243d2ddfc53a7f211821bd5abc19e716b0a1c1f888bfed56
           command:
