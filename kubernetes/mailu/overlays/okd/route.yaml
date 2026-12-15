@@ -53,6 +53,7 @@ metadata:
     app.kubernetes.io/component: front
 spec:
   host: autoconfig.claffey.cloud
+  path: /mail/config-v1.1.xml
   to:
     kind: Service
     name: mailu-front
@@ -75,6 +76,30 @@ metadata:
     app.kubernetes.io/component: front
 spec:
   host: autodiscover.claffey.cloud
+  path: /autodiscover
+  to:
+    kind: Service
+    name: mailu-front
+    weight: 100
+  port:
+    targetPort: http
+  tls:
+    termination: edge
+    insecureEdgeTerminationPolicy: Redirect
+---
+apiVersion: route.openshift.io/v1
+kind: Route
+metadata:
+  name: mailu-autodiscover-cap-claffey-cloud
+  namespace: mailu
+  annotations:
+    external-dns.alpha.kubernetes.io/exclude: "true"
+  labels:
+    app.kubernetes.io/name: mailu
+    app.kubernetes.io/component: front
+spec:
+  host: autodiscover.claffey.cloud
+  path: /Autodiscover
   to:
     kind: Service
     name: mailu-front
@@ -97,6 +122,7 @@ metadata:
     app.kubernetes.io/component: front
 spec:
   host: autoconfig.bikely.pro
+  path: /mail/config-v1.1.xml
   to:
     kind: Service
     name: mailu-front
@@ -119,6 +145,30 @@ metadata:
     app.kubernetes.io/component: front
 spec:
   host: autodiscover.bikely.pro
+  path: /autodiscover
+  to:
+    kind: Service
+    name: mailu-front
+    weight: 100
+  port:
+    targetPort: http
+  tls:
+    termination: edge
+    insecureEdgeTerminationPolicy: Redirect
+---
+apiVersion: route.openshift.io/v1
+kind: Route
+metadata:
+  name: mailu-autodiscover-cap-bikely-pro
+  namespace: mailu
+  annotations:
+    external-dns.alpha.kubernetes.io/exclude: "true"
+  labels:
+    app.kubernetes.io/name: mailu
+    app.kubernetes.io/component: front
+spec:
+  host: autodiscover.bikely.pro
+  path: /Autodiscover
   to:
     kind: Service
     name: mailu-front
@@ -141,6 +191,7 @@ metadata:
     app.kubernetes.io/component: front
 spec:
   host: autoconfig.babyly.pro
+  path: /mail/config-v1.1.xml
   to:
     kind: Service
     name: mailu-front
@@ -163,6 +214,30 @@ metadata:
     app.kubernetes.io/component: front
 spec:
   host: autodiscover.babyly.pro
+  path: /autodiscover
+  to:
+    kind: Service
+    name: mailu-front
+    weight: 100
+  port:
+    targetPort: http
+  tls:
+    termination: edge
+    insecureEdgeTerminationPolicy: Redirect
+---
+apiVersion: route.openshift.io/v1
+kind: Route
+metadata:
+  name: mailu-autodiscover-cap-babyly-pro
+  namespace: mailu
+  annotations:
+    external-dns.alpha.kubernetes.io/exclude: "true"
+  labels:
+    app.kubernetes.io/name: mailu
+    app.kubernetes.io/component: front
+spec:
+  host: autodiscover.babyly.pro
+  path: /Autodiscover
   to:
     kind: Service
     name: mailu-front
@@ -185,6 +260,7 @@ metadata:
     app.kubernetes.io/component: front
 spec:
   host: autoconfig.lifely.pro
+  path: /mail/config-v1.1.xml
   to:
     kind: Service
     name: mailu-front
@@ -207,6 +283,30 @@ metadata:
     app.kubernetes.io/component: front
 spec:
   host: autodiscover.lifely.pro
+  path: /autodiscover
+  to:
+    kind: Service
+    name: mailu-front
+    weight: 100
+  port:
+    targetPort: http
+  tls:
+    termination: edge
+    insecureEdgeTerminationPolicy: Redirect
+---
+apiVersion: route.openshift.io/v1
+kind: Route
+metadata:
+  name: mailu-autodiscover-cap-lifely-pro
+  namespace: mailu
+  annotations:
+    external-dns.alpha.kubernetes.io/exclude: "true"
+  labels:
+    app.kubernetes.io/name: mailu
+    app.kubernetes.io/component: front
+spec:
+  host: autodiscover.lifely.pro
+  path: /Autodiscover
   to:
     kind: Service
     name: mailu-front
@@ -229,6 +329,7 @@ metadata:
     app.kubernetes.io/component: front
 spec:
   host: autoconfig.ryanclaffey.com
+  path: /mail/config-v1.1.xml
   to:
     kind: Service
     name: mailu-front
@@ -251,6 +352,30 @@ metadata:
     app.kubernetes.io/component: front
 spec:
   host: autodiscover.ryanclaffey.com
+  path: /autodiscover
+  to:
+    kind: Service
+    name: mailu-front
+    weight: 100
+  port:
+    targetPort: http
+  tls:
+    termination: edge
+    insecureEdgeTerminationPolicy: Redirect
+---
+apiVersion: route.openshift.io/v1
+kind: Route
+metadata:
+  name: mailu-autodiscover-cap-ryanclaffey-com
+  namespace: mailu
+  annotations:
+    external-dns.alpha.kubernetes.io/exclude: "true"
+  labels:
+    app.kubernetes.io/name: mailu
+    app.kubernetes.io/component: front
+spec:
+  host: autodiscover.ryanclaffey.com
+  path: /Autodiscover
   to:
     kind: Service
     name: mailu-front

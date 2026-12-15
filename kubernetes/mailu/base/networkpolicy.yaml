@@ -1,0 +1,298 @@
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: mailu-default-deny-ingress
+  namespace: mailu
+  labels:
+    app.kubernetes.io/name: mailu
+spec:
+  podSelector: {}
+  policyTypes:
+    - Ingress
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: mailu-allow-front-ingress
+  namespace: mailu
+  labels:
+    app.kubernetes.io/name: mailu
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: mailu
+      app.kubernetes.io/component: front
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              network.openshift.io/policy-group: ingress
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: mailu
+      ports:
+        - protocol: TCP
+          port: 80
+    - from: []
+      ports:
+        - protocol: TCP
+          port: 25
+        - protocol: TCP
+          port: 465
+        - protocol: TCP
+          port: 587
+        - protocol: TCP
+          port: 143
+        - protocol: TCP
+          port: 993
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: mailu-allow-admin-ingress
+  namespace: mailu
+  labels:
+    app.kubernetes.io/name: mailu
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: mailu
+      app.kubernetes.io/component: admin
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - podSelector:
+            matchExpressions:
+              - key: app.kubernetes.io/component
+                operator: In
+                values:
+                  - front
+                  - smtp
+                  - imap
+                  - antispam
+                  - snappymail
+      ports:
+        - protocol: TCP
+          port: 8080
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: mailu-allow-smtp-ingress
+  namespace: mailu
+  labels:
+    app.kubernetes.io/name: mailu
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: mailu
+      app.kubernetes.io/component: smtp
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - podSelector:
+            matchExpressions:
+              - key: app.kubernetes.io/component
+                operator: In
+                values:
+                  - front
+                  - admin
+                  - snappymail
+      ports:
+        - protocol: TCP
+          port: 25
+        - protocol: TCP
+          port: 10025
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: mailu-allow-imap-ingress
+  namespace: mailu
+  labels:
+    app.kubernetes.io/name: mailu
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: mailu
+      app.kubernetes.io/component: imap
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - podSelector:
+            matchExpressions:
+              - key: app.kubernetes.io/component
+                operator: In
+                values:
+                  - front
+                  - snappymail
+      ports:
+        - protocol: TCP
+          port: 143
+        - protocol: TCP
+          port: 993
+        - protocol: TCP
+          port: 4190
+    - from:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/component: smtp
+      ports:
+        - protocol: TCP
+          port: 2525
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: mailu-allow-antispam-ingress
+  namespace: mailu
+  labels:
+    app.kubernetes.io/name: mailu
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: mailu
+      app.kubernetes.io/component: antispam
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - podSelector:
+            matchExpressions:
+              - key: app.kubernetes.io/component
+                operator: In
+                values:
+                  - smtp
+                  - imap
+                  - front
+      ports:
+        - protocol: TCP
+          port: 11332
+    - from:
+        - podSelector:
+            matchExpressions:
+              - key: app.kubernetes.io/component
+                operator: In
+                values:
+                  - front
+                  - admin
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: monitoring
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: prometheus
+      ports:
+        - protocol: TCP
+          port: 11334
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: mailu-allow-webmail-ingress
+  namespace: mailu
+  labels:
+    app.kubernetes.io/name: mailu
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: mailu
+      app.kubernetes.io/component: snappymail
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/component: front
+      ports:
+        - protocol: TCP
+          port: 80
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: mailu-allow-redis-ingress
+  namespace: mailu
+  labels:
+    app.kubernetes.io/name: mailu
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: mailu
+      app.kubernetes.io/component: redis
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - podSelector:
+            matchExpressions:
+              - key: app.kubernetes.io/component
+                operator: In
+                values:
+                  - front
+                  - admin
+                  - antispam
+                  - imap
+                  - smtp
+                  - snappymail
+      ports:
+        - protocol: TCP
+          port: 6379
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: mailu-allow-postgres-ingress
+  namespace: mailu
+  labels:
+    app.kubernetes.io/name: mailu
+spec:
+  podSelector:
+    matchLabels:
+      cnpg.io/cluster: mailu-postgres
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/component: admin
+        - podSelector:
+            matchLabels:
+              cnpg.io/cluster: mailu-postgres
+      ports:
+        - protocol: TCP
+          port: 5432
+    - from:
+        - podSelector:
+            matchLabels:
+              cnpg.io/cluster: mailu-postgres
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: cnpg-system
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: cloudnative-pg
+      ports:
+        - protocol: TCP
+          port: 8000
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: monitoring
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: prometheus
+        - namespaceSelector:
+            matchLabels:
+              network.openshift.io/policy-group: monitoring
+      ports:
+        - protocol: TCP
+          port: 9187
