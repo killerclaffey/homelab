@@ -95,5 +95,5 @@ spec:
         storageClassName: truenas-nfs-bulk
   tsdb:
     outOfOrderTimeWindow: 0s
-  version: v3.16.0
+  version: v3.17.0
   walCompression: true
