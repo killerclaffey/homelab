@@ -99,11 +99,11 @@ data:
             description: Wealth Management & Portfolio Tracker
         - Mailu Admin:
             icon: sh-mailu
-            href: https://admin.apps.okd.claffey.cloud
+            href: https://admin.apps.okd.claffey.cloud/admin/
             description: Mail Server Management & Domains
         - Webmail:
             icon: mdi-email-outline
-            href: https://webmail.apps.okd.claffey.cloud
+            href: https://webmail.apps.okd.claffey.cloud/webmail/
             description: Snappymail Webmail Client
 
         - Weather:
