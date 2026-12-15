@@ -26,7 +26,7 @@ spec:
       automountServiceAccountToken: false
       containers:
         - name: valkey
-          image: quay.io/sclorg/valkey-8-c10s:c10s@sha256:fbb3128fcbdc8bd59cca8f082ba7f366d72f82e5e3527e3ed6bf5b4aba9b9d78
+          image: quay.io/sclorg/valkey-8-c10s:c10s@sha256:10217f7eec937b38290f6099bf5ab1171189b57ff05549a20832d0b8dd9ac5eb
           imagePullPolicy: IfNotPresent
           env:
             - name: VALKEY_PASSWORD
@@ -36,7 +36,12 @@ spec:
                   key: VALKEY_PASSWORD
           livenessProbe:
             exec:
-              command: ["sh", "-c", "REDISCLI_AUTH=\"$VALKEY_PASSWORD\" valkey-cli ping | grep PONG"]
+              command:
+                [
+                  "sh",
+                  "-c",
+                  'REDISCLI_AUTH="$VALKEY_PASSWORD" valkey-cli ping | grep PONG',
+                ]
             failureThreshold: 3
             initialDelaySeconds: 30
             periodSeconds: 10
@@ -44,7 +49,12 @@ spec:
             timeoutSeconds: 5
           readinessProbe:
             exec:
-              command: ["sh", "-c", "REDISCLI_AUTH=\"$VALKEY_PASSWORD\" valkey-cli ping | grep PONG"]
+              command:
+                [
+                  "sh",
+                  "-c",
+                  'REDISCLI_AUTH="$VALKEY_PASSWORD" valkey-cli ping | grep PONG',
+                ]
             failureThreshold: 3
             initialDelaySeconds: 5
             periodSeconds: 10
@@ -52,7 +62,12 @@ spec:
             timeoutSeconds: 5
           startupProbe:
             exec:
-              command: ["sh", "-c", "REDISCLI_AUTH=\"$VALKEY_PASSWORD\" valkey-cli ping | grep PONG"]
+              command:
+                [
+                  "sh",
+                  "-c",
+                  'REDISCLI_AUTH="$VALKEY_PASSWORD" valkey-cli ping | grep PONG',
+                ]
             failureThreshold: 30
             periodSeconds: 10
             successThreshold: 1
