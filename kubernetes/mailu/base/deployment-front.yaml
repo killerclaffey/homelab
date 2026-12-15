@@ -45,10 +45,14 @@ spec:
               name: smtps
             - containerPort: 587
               name: submission
-            - containerPort: 143
-              name: imap
             - containerPort: 993
               name: imaps
+            - containerPort: 10025
+              name: webmail-smtp
+            - containerPort: 10143
+              name: webmail-imap
+            - containerPort: 14190
+              name: webmail-sieve
           securityContext:
             allowPrivilegeEscalation: false
             capabilities:

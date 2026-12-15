@@ -45,9 +45,18 @@ spec:
         - protocol: TCP
           port: 587
         - protocol: TCP
-          port: 143
-        - protocol: TCP
           port: 993
+    - from:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/component: snappymail
+      ports:
+        - protocol: TCP
+          port: 10025
+        - protocol: TCP
+          port: 10143
+        - protocol: TCP
+          port: 14190
 ---
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy

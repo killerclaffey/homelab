@@ -15,6 +15,7 @@ data:
   MAILU_HELM_CHART: "true" # Required on CRI-O/OKD where /.dockerenv does not exist
   MESSAGE_SIZE_LIMIT: "50000000"
   TLS_FLAVOR: "mail" # Front proxies TLS termination using mounted certs
+  TLS_PERMISSIVE: "false"
   OUTBOUND_TLS_LEVEL: "encrypt" # Enforce STARTTLS to outbound SMTP relay (SMTP2GO :587)
   AUTH_RATELIMIT_IP: "5/hour"
   AUTH_RATELIMIT_USER: "100/day"
@@ -36,6 +37,9 @@ data:
   # Subnet / Network Security
   SUBNET: "10.128.0.0/14" # OKD Pod CIDR range
   SUBNET6: ""
+  PROXY_PROTOCOL: "mail"
+  REAL_IP_HEADER: "X-Forwarded-For"
+  REAL_IP_FROM: "100.64.0.0/16,10.128.0.0/14,10.0.20.0/24"
 
   # Antispam / Greylisting settings (Rspamd)
   RSPAMD_GREYLISTING: "true"
