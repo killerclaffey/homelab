@@ -25,7 +25,7 @@ spec:
       schedulerName: default-scheduler
       containers:
         - name: redis
-          image: docker.io/library/redis:7-alpine@sha256:ca0acbb137c1dc3339c8b147a58fd6f42775d4599327b50e7b116c23de501af2
+          image: docker.io/library/redis:7-alpine@sha256:e4ee3e03ce8f75471f40937a7c6b2b0e500390b6812fcdf5cb32c01295ded446
           ports:
             - containerPort: 6379
               name: redis
