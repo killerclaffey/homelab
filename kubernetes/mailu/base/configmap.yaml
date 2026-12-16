@@ -59,6 +59,6 @@ data:
   ADMIN_ADDRESS: "mailu-admin.mailu.svc.cluster.local"
   ANTISPAM_ADDRESS: "mailu-antispam.mailu.svc.cluster.local"
   IMAP_ADDRESS: "mailu-imap.mailu.svc.cluster.local"
-  REDIS_ADDRESS: "mailu-redis.mailu.svc.cluster.local"
+  REDIS_ADDRESS: "mailu-valkey.mailu.svc.cluster.local"
   SMTP_ADDRESS: "mailu-smtp.mailu.svc.cluster.local"
   WEBMAIL_ADDRESS: "mailu-webmail.mailu.svc.cluster.local"

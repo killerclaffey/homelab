@@ -13,7 +13,7 @@ resources:
   - cert-manager-certificate.yaml
   - configmap.yaml
   - configmap-unbound.yaml
-  - deployment-redis.yaml
+  - deployment-valkey.yaml
   - deployment-admin.yaml
   - deployment-front.yaml
   - deployment-imap.yaml
