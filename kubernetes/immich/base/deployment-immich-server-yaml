@@ -37,7 +37,7 @@ spec:
         app.kubernetes.io/instance: immich
         app.kubernetes.io/name: server
     spec:
-      automountServiceAccountToken: true
+      automountServiceAccountToken: false
       containers:
       - env:
         - name: DB_DATABASE_NAME

@@ -22,6 +22,7 @@ spec:
       labels:
         app: bikely-backend
     spec:
+      automountServiceAccountToken: false
       containers:
       - env:
         - name: DATABASE_URL
@@ -47,6 +48,11 @@ spec:
           requests:
             cpu: 250m
             memory: 512Mi
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+            - ALL
         terminationMessagePath: /dev/termination-log
         terminationMessagePolicy: File
       dnsPolicy: ClusterFirst

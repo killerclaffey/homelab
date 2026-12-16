@@ -7,6 +7,8 @@ metadata:
     argocd.argoproj.io/sync-wave: "1"
     argocd.argoproj.io/sync-options: SkipDryRunOnMissingResource=true
 spec:
+  image: quay.io/argoproj/argocd
+  version: v3.6.7
   server:
     host: argocd.apps.okd.claffey.cloud
     route:

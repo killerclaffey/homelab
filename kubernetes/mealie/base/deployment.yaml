@@ -30,7 +30,7 @@ spec:
         app.kubernetes.io/instance: mealie
         app.kubernetes.io/name: mealie
     spec:
-      automountServiceAccountToken: true
+      automountServiceAccountToken: false
       containers:
         - envFrom:
             - configMapRef:

@@ -12,6 +12,26 @@
   "kubernetes": {
     "fileMatch": ["kubernetes/.+(\\.yaml|\\.yml|-yaml|-yml)$"]
   },
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "Track CloudNativePG Cluster imageName fields (PostgreSQL & VectorChord)",
+      "fileMatch": ["kubernetes/.+(\\.yaml|\\.yml|-yaml|-yml)$"],
+      "matchStrings": [
+        "imageName:\\s*[\"']?(?<depName>[^:@\"'\\s]+):(?<currentValue>[^@\"'\\s]+)(?:@(?<currentDigest>sha256:[a-f0-9]+))?[\"']?"
+      ],
+      "datasourceTemplate": "docker"
+    },
+    {
+      "customType": "regex",
+      "description": "Track prometheus-config-reloader CLI flag in prometheus-operator deployment",
+      "fileMatch": ["kubernetes/monitoring/.+(\\.yaml|\\.yml|-yaml|-yml)$"],
+      "matchStrings": [
+        "--prometheus-config-reloader=(?<depName>[^:@\\s]+):(?<currentValue>[^@\\s]+)(?:@(?<currentDigest>sha256:[a-f0-9]+))?"
+      ],
+      "datasourceTemplate": "docker"
+    }
+  ],
   "docker-compose": {
     "fileMatch": [
       "(^|/)[^/]*compose[^/]*\\.yaml$",
@@ -33,7 +53,17 @@
     },
     {
       "description": "Pin digests for all container images",
-      "matchManagers": ["kubernetes", "docker-compose", "dockerfile"],
+      "matchManagers": ["kubernetes", "docker-compose", "dockerfile", "custom.regex"],
+      "pinDigests": true
+    },
+    {
+      "description": "CloudNativePG PostgreSQL & VectorChord - keep same major version automated, flag major upgrades separately",
+      "matchPackageNames": [
+        "ghcr.io/cloudnative-pg/postgresql",
+        "ghcr.io/tensorchord/cloudnative-vectorchord"
+      ],
+      "separateMajorMinor": true,
+      "separateMultipleMajor": true,
       "pinDigests": true
     },
     {
