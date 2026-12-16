@@ -116,8 +116,10 @@ data:
                 add_header Cache-Control "public, max-age=604800";
             }
 
-            # Handle client-side routing
+            # Handle client-side routing (never cache SPA index.html on mobile browsers)
             location / {
+                add_header Cache-Control "no-cache, no-store, must-revalidate" always;
+                add_header Pragma "no-cache" always;
                 try_files $uri $uri/ /index.html;
             }
 
