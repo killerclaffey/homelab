@@ -229,7 +229,7 @@ spec:
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
-  name: mailu-allow-redis-ingress
+  name: mailu-allow-valkey-ingress
   namespace: mailu
   labels:
     app.kubernetes.io/name: mailu
@@ -237,7 +237,7 @@ spec:
   podSelector:
     matchLabels:
       app.kubernetes.io/name: mailu
-      app.kubernetes.io/component: redis
+      app.kubernetes.io/component: valkey
   policyTypes:
     - Ingress
   ingress:
@@ -333,7 +333,7 @@ spec:
       - key: app.kubernetes.io/component
         operator: NotIn
         values:
-          - redis
+          - valkey
   policyTypes:
     - Egress
   egress:
@@ -415,7 +415,7 @@ spec:
     - to:
         - podSelector:
             matchLabels:
-              app.kubernetes.io/component: redis
+              app.kubernetes.io/component: valkey
       ports:
         - protocol: TCP
           port: 6379
@@ -445,7 +445,7 @@ spec:
     - to:
         - podSelector:
             matchLabels:
-              app.kubernetes.io/component: redis
+              app.kubernetes.io/component: valkey
       ports:
         - protocol: TCP
           port: 6379
@@ -520,7 +520,7 @@ spec:
     - to:
         - podSelector:
             matchLabels:
-              app.kubernetes.io/component: redis
+              app.kubernetes.io/component: valkey
       ports:
         - protocol: TCP
           port: 6379
@@ -583,7 +583,7 @@ spec:
     - to:
         - podSelector:
             matchLabels:
-              app.kubernetes.io/component: redis
+              app.kubernetes.io/component: valkey
       ports:
         - protocol: TCP
           port: 6379
@@ -613,7 +613,7 @@ spec:
     - to:
         - podSelector:
             matchLabels:
-              app.kubernetes.io/component: redis
+              app.kubernetes.io/component: valkey
       ports:
         - protocol: TCP
           port: 6379
@@ -673,7 +673,7 @@ spec:
     - to:
         - podSelector:
             matchLabels:
-              app.kubernetes.io/component: redis
+              app.kubernetes.io/component: valkey
       ports:
         - protocol: TCP
           port: 6379

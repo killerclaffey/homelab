@@ -1,31 +1,31 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: mailu-redis
+  name: mailu-valkey
   namespace: mailu
   labels:
     app.kubernetes.io/name: mailu
-    app.kubernetes.io/component: redis
+    app.kubernetes.io/component: valkey
 spec:
   replicas: 1
   selector:
     matchLabels:
       app.kubernetes.io/name: mailu
-      app.kubernetes.io/component: redis
+      app.kubernetes.io/component: valkey
   template:
     metadata:
       labels:
         app.kubernetes.io/name: mailu
-        app.kubernetes.io/component: redis
+        app.kubernetes.io/component: valkey
     spec:
-      serviceAccountName: mailu-redis
+      serviceAccountName: mailu-valkey
       automountServiceAccountToken: false
       dnsPolicy: ClusterFirst
       enableServiceLinks: false
       restartPolicy: Always
       schedulerName: default-scheduler
       containers:
-        - name: redis
+        - name: valkey
           image: quay.io/sclorg/valkey-8-c10s:c10s@sha256:10217f7eec937b38290f6099bf5ab1171189b57ff05549a20832d0b8dd9ac5eb
           command:
             - valkey-server
@@ -38,7 +38,7 @@ spec:
             - /var/lib/valkey/data
           ports:
             - containerPort: 6379
-              name: redis
+              name: valkey
           securityContext:
             allowPrivilegeEscalation: false
             capabilities:

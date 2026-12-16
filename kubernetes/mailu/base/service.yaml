@@ -90,20 +90,20 @@ spec:
 apiVersion: v1
 kind: Service
 metadata:
-  name: mailu-redis
+  name: mailu-valkey
   namespace: mailu
   labels:
     app.kubernetes.io/name: mailu
-    app.kubernetes.io/component: redis
+    app.kubernetes.io/component: valkey
 spec:
   type: ClusterIP
   selector:
     app.kubernetes.io/name: mailu
-    app.kubernetes.io/component: redis
+    app.kubernetes.io/component: valkey
   ports:
-    - name: redis
+    - name: valkey
       port: 6379
-      targetPort: redis
+      targetPort: valkey
 ---
 apiVersion: v1
 kind: Service
