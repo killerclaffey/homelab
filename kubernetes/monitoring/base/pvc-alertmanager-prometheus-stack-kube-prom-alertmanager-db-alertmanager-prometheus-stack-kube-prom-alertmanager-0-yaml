@@ -1,6 +1,8 @@
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
+  annotations:
+    argocd.argoproj.io/sync-options: Prune=false,ServerSideApply=false
   labels:
     alertmanager: prometheus-stack-kube-prom-alertmanager
     app.kubernetes.io/instance: prometheus-stack-kube-prom-alertmanager
@@ -16,3 +18,4 @@ spec:
       storage: 2Gi
   storageClassName: truenas-nfs-bulk
   volumeMode: Filesystem
+  volumeName: pvc-c1346111-cd9b-4c92-b76f-870ccbb13c96
