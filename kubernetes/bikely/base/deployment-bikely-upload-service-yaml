@@ -56,7 +56,7 @@ spec:
             secretKeyRef:
               key: JWT_SECRET
               name: bikely-secrets
-        image: image-registry.openshift-image-registry.svc:5000/bikely/upload-service:v13
+        image: image-registry.openshift-image-registry.svc:5000/bikely/upload-service:v14
         imagePullPolicy: Always
         livenessProbe:
           failureThreshold: 3

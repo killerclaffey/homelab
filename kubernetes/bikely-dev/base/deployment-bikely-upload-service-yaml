@@ -32,7 +32,7 @@ spec:
             name: bikely-config
         - secretRef:
             name: bikely-secrets
-        image: image-registry.openshift-image-registry.svc:5000/bikely-dev/bikely-upload-service:v13
+        image: image-registry.openshift-image-registry.svc:5000/bikely-dev/bikely-upload-service:v14
         imagePullPolicy: Always
         name: upload-service
         ports:
