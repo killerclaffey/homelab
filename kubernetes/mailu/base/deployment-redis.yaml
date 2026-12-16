@@ -26,12 +26,16 @@ spec:
       schedulerName: default-scheduler
       containers:
         - name: redis
-          image: docker.io/library/redis:7-alpine@sha256:e4ee3e03ce8f75471f40937a7c6b2b0e500390b6812fcdf5cb32c01295ded446
+          image: quay.io/sclorg/valkey-8-c10s:c10s@sha256:10217f7eec937b38290f6099bf5ab1171189b57ff05549a20832d0b8dd9ac5eb
+          command:
+            - valkey-server
           args:
             - --save
             - ""
             - --appendonly
             - "no"
+            - --dir
+            - /var/lib/valkey/data
           ports:
             - containerPort: 6379
               name: redis
@@ -47,7 +51,7 @@ spec:
               type: RuntimeDefault
           volumeMounts:
             - name: data
-              mountPath: /data
+              mountPath: /var/lib/valkey/data
           resources:
             requests:
               cpu: 25m
@@ -58,7 +62,7 @@ spec:
           readinessProbe:
             exec:
               command:
-                - redis-cli
+                - valkey-cli
                 - ping
             initialDelaySeconds: 5
             periodSeconds: 10
@@ -67,7 +71,7 @@ spec:
           livenessProbe:
             exec:
               command:
-                - redis-cli
+                - valkey-cli
                 - ping
             initialDelaySeconds: 15
             periodSeconds: 20
