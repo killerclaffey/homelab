@@ -30,6 +30,8 @@ spec:
           command:
             - valkey-server
           args:
+            - --protected-mode
+            - "no"
             - --save
             - ""
             - --appendonly
