@@ -61,7 +61,7 @@ spec:
             - mountPath: /data
               name: weewx-data
         - name: web
-          image: registry.access.redhat.com/ubi9/nginx-124:latest@sha256:2f104052d7f322a6882431633e96c3882fd56259c6b39c0c271b44224913c679
+          image: registry.access.redhat.com/ubi9/nginx-124:9.9@sha256:e83fefc85e4cab899d51a5c72f7839eb5eab25c32c1e62cbc056168b1b4c7765
           command:
             - /usr/libexec/s2i/run
           imagePullPolicy: Always

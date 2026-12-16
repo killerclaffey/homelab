@@ -9,7 +9,36 @@ metadata:
 spec:
   image: quay.io/argoproj/argocd
   version: v3.6.7
+  controller:
+    resources:
+      requests:
+        cpu: 100m
+        memory: 256Mi
+      limits:
+        memory: 1Gi
+  redis:
+    image: public.ecr.aws/docker/library/redis
+    version: 8.12.2-alpine
+    resources:
+      requests:
+        cpu: 25m
+        memory: 64Mi
+      limits:
+        memory: 256Mi
+  repo:
+    resources:
+      requests:
+        cpu: 50m
+        memory: 128Mi
+      limits:
+        memory: 512Mi
   server:
     host: argocd.apps.okd.claffey.cloud
+    resources:
+      requests:
+        cpu: 50m
+        memory: 128Mi
+      limits:
+        memory: 512Mi
     route:
       enabled: true

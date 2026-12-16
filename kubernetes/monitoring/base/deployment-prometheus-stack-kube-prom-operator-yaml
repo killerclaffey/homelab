@@ -54,10 +54,10 @@ spec:
         - --kubelet-endpointslice=false
         - --localhost=127.0.0.1
         - --prometheus-config-reloader=quay.io/prometheus-operator/prometheus-config-reloader:v0.96.0
-        - --config-reloader-cpu-request=0
-        - --config-reloader-cpu-limit=0
-        - --config-reloader-memory-request=0
-        - --config-reloader-memory-limit=0
+        - --config-reloader-cpu-request=10m
+        - --config-reloader-cpu-limit=100m
+        - --config-reloader-memory-request=32Mi
+        - --config-reloader-memory-limit=128Mi
         - --thanos-default-base-image=quay.io/thanos/thanos:v0.40.1
         - --secret-field-selector=type!=kubernetes.io/dockercfg,type!=kubernetes.io/service-account-token,type!=helm.sh/release.v1
         - --web.enable-tls=true
@@ -93,7 +93,12 @@ spec:
           periodSeconds: 10
           successThreshold: 1
           timeoutSeconds: 1
-        resources: {}
+        resources:
+          requests:
+            cpu: 25m
+            memory: 64Mi
+          limits:
+            memory: 256Mi
         securityContext:
           allowPrivilegeEscalation: false
           capabilities:
