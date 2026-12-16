@@ -36,6 +36,7 @@ spec:
         deployment: okd
         environment: production
     spec:
+      automountServiceAccountToken: false
       containers:
       - env:
         - name: NODE_ENV
@@ -126,6 +127,11 @@ spec:
           requests:
             cpu: 250m
             memory: 512Mi
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+            - ALL
         terminationMessagePath: /dev/termination-log
         terminationMessagePolicy: File
       dnsPolicy: ClusterFirst

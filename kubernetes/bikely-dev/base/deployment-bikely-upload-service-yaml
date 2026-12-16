@@ -22,6 +22,7 @@ spec:
       labels:
         app: bikely-upload-service
     spec:
+      automountServiceAccountToken: false
       containers:
       - env:
         - name: PORT
@@ -44,6 +45,11 @@ spec:
           requests:
             cpu: 500m
             memory: 512Mi
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+            - ALL
         terminationMessagePath: /dev/termination-log
         terminationMessagePolicy: File
       dnsPolicy: ClusterFirst

@@ -36,6 +36,7 @@ spec:
         deployment: okd
         environment: production
     spec:
+      automountServiceAccountToken: false
       containers:
       - env:
         - name: VITE_API_URL

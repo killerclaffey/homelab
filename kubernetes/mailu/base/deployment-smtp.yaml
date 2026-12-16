@@ -28,7 +28,7 @@ spec:
       schedulerName: default-scheduler
       containers:
         - name: smtp
-          image: ghcr.io/mailu/postfix:2.0@sha256:d657a0fabd18df994b3f2b31c51deb38e51880757ae5c3d39c799afc5e45e222
+          image: ghcr.io/mailu/postfix:2024.06.79@sha256:560eb4a5345e22f0afe0cf4f46284c6ea97de600034050c254d7fecdef20da77
           envFrom:
             - configMapRef:
                 name: mailu-config
