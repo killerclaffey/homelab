@@ -3,6 +3,7 @@ data:
   BIKELY_SERVICE_URL: http://127.0.0.1:4000
   CLIENT_PORT: '3000'
   LOG_LEVEL: debug
+  LY_SPLIT_MODE: 'false'
   METRICS_ENABLED: 'true'
   NODE_ENV: development
   PORT: '4000'
