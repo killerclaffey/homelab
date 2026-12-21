@@ -11,6 +11,8 @@ spec:
   tls:
     insecureEdgeTerminationPolicy: Redirect
     termination: edge
+    externalCertificate:
+      name: bikely-dev-routes-tls
   to:
     kind: Service
     name: bikely-backend-service
