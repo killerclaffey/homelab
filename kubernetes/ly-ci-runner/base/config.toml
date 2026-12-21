@@ -1,0 +1,51 @@
+concurrent = 2
+check_interval = 3
+shutdown_timeout = 90
+
+[[runners]]
+  name = "ly-okd"
+  url = "https://gitlab.com/"
+  # Supplied at startup from the manager-only ly-runner-auth Secret.
+  token = "REPLACE_ME"
+  executor = "kubernetes"
+  request_concurrency = 2
+  environment = ["HOME=/tmp"]
+
+  [runners.kubernetes]
+    namespace = "ly-ci-jobs"
+    service_account = "ly-job"
+    automount_service_account_token = false
+    bearer_token_overwrite_allowed = false
+    privileged = false
+    allow_privilege_escalation = false
+    cap_drop = ["ALL"]
+    image = "docker.io/library/node:20-bookworm"
+    helper_image = "registry.gitlab.com/gitlab-org/gitlab-runner/gitlab-runner-helper:x86_64-v19.7.0@sha256:2a69e6be0adcf91963fe976c50afea278316ab4d6c22a2f99759c74c1c68b5db"
+    poll_timeout = 360
+    cpu_request = "1"
+    cpu_limit = "4"
+    memory_request = "2Gi"
+    memory_limit = "7Gi"
+    ephemeral_storage_request = "2Gi"
+    ephemeral_storage_limit = "12Gi"
+    helper_cpu_request = "100m"
+    helper_cpu_limit = "500m"
+    helper_memory_request = "128Mi"
+    helper_memory_limit = "768Mi"
+    helper_ephemeral_storage_request = "128Mi"
+    helper_ephemeral_storage_limit = "2Gi"
+    service_cpu_request = "100m"
+    service_cpu_limit = "500m"
+    service_memory_request = "128Mi"
+    service_memory_limit = "768Mi"
+    service_ephemeral_storage_request = "128Mi"
+    service_ephemeral_storage_limit = "1Gi"
+
+    [runners.kubernetes.pod_annotations]
+      "openshift.io/required-scc" = "restricted-v2"
+
+    [[runners.kubernetes.volumes.empty_dir]]
+      name = "shm"
+      mount_path = "/dev/shm"
+      medium = "Memory"
+      size_limit = "1Gi"

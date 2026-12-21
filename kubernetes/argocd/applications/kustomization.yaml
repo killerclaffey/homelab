@@ -26,6 +26,7 @@ resources:
   - stackrox.yaml
   - homeassistant.yaml
   - gitlab-runner.yaml
+  - ly-ci-runner.yaml
   - weewx.yaml
   - paperless-ngx.yaml
   - platform-hardening.yaml

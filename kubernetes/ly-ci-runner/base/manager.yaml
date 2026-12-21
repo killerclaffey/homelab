@@ -1,0 +1,88 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ly-runner
+  namespace: ly-ci-manager
+  annotations:
+    argocd.argoproj.io/sync-wave: "1"
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: ly-runner
+  template:
+    metadata:
+      labels:
+        app: ly-runner
+      annotations:
+        openshift.io/required-scc: restricted-v2
+    spec:
+      serviceAccountName: ly-runner
+      terminationGracePeriodSeconds: 120
+      enableServiceLinks: false
+      schedulerName: default-scheduler
+      dnsPolicy: ClusterFirst
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: manager
+          image: registry.gitlab.com/gitlab-org/gitlab-runner:alpine-v19.7.0@sha256:d98406bb9822398c685e22861fb70a0305f9bb6cd6c36138f862de91a4d7ead3
+          env:
+            - name: HOME
+              value: /tmp
+          command: ["/bin/sh", "-ec"]
+          args:
+            - |
+              umask 077
+              # Keep the authentication token out of process arguments and logs.
+              awk '
+                BEGIN {
+                  if ((getline runner_token < "/auth/runner-token") != 1 || runner_token == "") exit 1
+                }
+                { sub(/REPLACE_ME/, runner_token); print }
+              ' /template/config.toml > /tmp/config.toml
+              exec gitlab-runner run --config /tmp/config.toml --working-directory /tmp
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+              ephemeral-storage: 64Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+              ephemeral-storage: 256Mi
+          securityContext:
+            privileged: false
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            seccompProfile:
+              type: RuntimeDefault
+            capabilities:
+              drop: ["ALL"]
+          volumeMounts:
+            - name: config
+              mountPath: /template
+              readOnly: true
+            - name: auth
+              mountPath: /auth
+              readOnly: true
+            - name: runtime
+              mountPath: /tmp
+      volumes:
+        - name: config
+          configMap:
+            name: ly-runner-config
+        - name: auth
+          secret:
+            secretName: ly-runner-auth
+            items:
+              - key: runner-token
+                path: runner-token
+        - name: runtime
+          emptyDir:
+            medium: Memory
+            sizeLimit: 64Mi
