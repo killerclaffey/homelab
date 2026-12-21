@@ -3,7 +3,9 @@ kind: Kustomization
 resources:
   - namespace.yaml
   - pvc.yaml
-  - job-k84-rocm.yaml
+  - job-k84-vulkan.yaml
+generatorOptions:
+  disableNameSuffixHash: true
 configMapGenerator:
   - name: llm-bench-scripts
     namespace: llm-bench

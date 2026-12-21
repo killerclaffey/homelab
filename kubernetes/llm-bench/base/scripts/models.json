@@ -168,6 +168,30 @@
     "notes": "Official December 2026 meta-models release. Fits k84 30G GTT."
   },
   {
+    "id": "inkling-2-mini",
+    "node": "k84",
+    "display": "Inkling-2-Mini",
+    "vendor": "Thinking Machines",
+    "params": "~26B MoE (inkling2_loop)",
+    "quant": "IQ4_NL",
+    "release": "2026-11-20",
+    "license": "Apache-2.0",
+    "source_repo": "ggml-org/Inkling-2-Mini-GGUF",
+    "base_repo": "thinkingmachines/Inkling-2-Mini",
+    "revision": "0bdc580634ceac4c4d921f452777bf44228de9af",
+    "files": [
+      {
+        "name": "Inkling-2-Mini-IQ4_NL.gguf",
+        "size": 17627940768,
+        "sha256": "cbdf3fa9dc50a4124977980f37da4f1fa764b0cfe800d275cd43d26ce2a81af4"
+      }
+    ],
+    "main_file": "Inkling-2-Mini-IQ4_NL.gguf",
+    "long_context": false,
+    "server_test": true,
+    "notes": "Official Thinking Machines model converted by ggml-org. IQ4_NL (16.42 GiB) fits k84 30G GTT with headroom; Q8_0 (25.9 GiB) is tighter."
+  },
+  {
     "id": "qwen4-35b-a3b",
     "node": "k81",
     "display": "Qwen4-35B-A3B",

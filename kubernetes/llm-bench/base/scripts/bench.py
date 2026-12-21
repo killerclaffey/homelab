@@ -37,6 +37,11 @@ BACKENDS = [
     if b.strip()
 ]
 RUN_SERVER = os.environ.get("BENCH_SERVER", "0") == "1"
+MODEL_IDS = [
+    x.strip()
+    for x in os.environ.get("BENCH_MODEL_IDS", "").split(",")
+    if x.strip()
+]
 CPU_THREADS = os.environ.get("BENCH_CPU_THREADS", "16")
 HSA_OVERRIDE = os.environ.get("HSA_OVERRIDE_GFX_VERSION", "11.0.0")
 
@@ -44,6 +49,10 @@ HSA_OVERRIDE = os.environ.get("HSA_OVERRIDE_GFX_VERSION", "11.0.0")
 def log(message):
     stamp = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
     print(f"[{stamp}] {message}", flush=True)
+
+
+def fmtd(value, digits=3):
+    return "n/a" if value is None else f"{value:.{digits}f}"
 
 
 def append_jsonl(path, record):
@@ -455,7 +464,11 @@ def server_test(model):
                         usage = obj["usage"]
                     for choice in obj.get("choices") or []:
                         delta = choice.get("delta") or {}
-                        content = delta.get("content")
+                        content = (
+                            delta.get("content")
+                            or delta.get("reasoning_content")
+                            or delta.get("reasoning")
+                        )
                         if content:
                             if first_token is None:
                                 first_token = now
@@ -491,8 +504,8 @@ def server_test(model):
             }
             result_path.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
             log(
-                f"SERVER RESULT: {model['id']} ttft={ttft_s:.3f}s "
-                f"tok/s_total={result['tokens_per_s_total']:.2f} "
+                f"SERVER RESULT: {model['id']} ttft={fmtd(ttft_s)}s "
+                f"tok/s_total={fmtd(result['tokens_per_s_total'], 2)} "
                 f"tokens={completion_tokens}"
             )
             return True
@@ -517,9 +530,13 @@ def main():
     log(f"Starting llm-bench on node={NODE} backends={BACKENDS} server={RUN_SERVER}")
     ensure_pvc_layout()
     models = json.loads(MODELS_JSON.read_text(encoding="utf-8"))
-    selected = [m for m in models if m.get("node") == NODE]
+    selected = [
+        m
+        for m in models
+        if m.get("node") == NODE and (not MODEL_IDS or m["id"] in MODEL_IDS)
+    ]
     if not selected:
-        raise RuntimeError(f"No models configured for node {NODE}")
+        raise RuntimeError(f"No models configured for node {NODE} (filter={MODEL_IDS})")
 
     # Smallest first: gives a cheap smoke test and early results while large
     # models download/run later.
