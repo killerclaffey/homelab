@@ -20,10 +20,10 @@ spec:
         - ipBlock:
             cidr: 172.30.0.10/32
       ports:
-        - {protocol: UDP, port: 53}
-        - {protocol: TCP, port: 53}
-        - {protocol: UDP, port: 5353}
-        - {protocol: TCP, port: 5353}
+        - { protocol: UDP, port: 53 }
+        - { protocol: TCP, port: 53 }
+        - { protocol: UDP, port: 5353 }
+        - { protocol: TCP, port: 5353 }
     - to:
         - ipBlock:
             cidr: 0.0.0.0/0
@@ -40,13 +40,13 @@ spec:
               - 224.0.0.0/4
               - 240.0.0.0/4
       ports:
-        - {protocol: TCP, port: 443}
+        - { protocol: TCP, port: 443 }
     # GitLab.com SSH for the source repositories' sync jobs.
     - to:
         - ipBlock:
             cidr: 172.65.251.78/32
       ports:
-        - {protocol: TCP, port: 22}
+        - { protocol: TCP, port: 22 }
 ---
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
@@ -70,10 +70,10 @@ spec:
         - ipBlock:
             cidr: 172.30.0.10/32
       ports:
-        - {protocol: UDP, port: 53}
-        - {protocol: TCP, port: 53}
-        - {protocol: UDP, port: 5353}
-        - {protocol: TCP, port: 5353}
+        - { protocol: UDP, port: 53 }
+        - { protocol: TCP, port: 53 }
+        - { protocol: UDP, port: 5353 }
+        - { protocol: TCP, port: 5353 }
     - to:
         - ipBlock:
             cidr: 0.0.0.0/0
@@ -90,13 +90,13 @@ spec:
               - 224.0.0.0/4
               - 240.0.0.0/4
       ports:
-        - {protocol: TCP, port: 443}
+        - { protocol: TCP, port: 443 }
     # Kubernetes API before and after service address translation.
     - to:
         - ipBlock:
             cidr: 172.30.0.1/32
       ports:
-        - {protocol: TCP, port: 443}
+        - { protocol: TCP, port: 443 }
     - to:
         - ipBlock:
             cidr: 10.0.20.100/32
@@ -105,4 +105,4 @@ spec:
         - ipBlock:
             cidr: 10.0.20.102/32
       ports:
-        - {protocol: TCP, port: 6443}
+        - { protocol: TCP, port: 6443 }

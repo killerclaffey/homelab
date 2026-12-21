@@ -20,6 +20,8 @@ spec:
         openshift.io/required-scc: restricted-v2
     spec:
       serviceAccountName: ly-runner
+      automountServiceAccountToken: true
+      restartPolicy: Always
       terminationGracePeriodSeconds: 120
       enableServiceLinks: false
       schedulerName: default-scheduler
@@ -57,6 +59,7 @@ spec:
               ephemeral-storage: 256Mi
           securityContext:
             privileged: false
+            runAsNonRoot: true
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true
             seccompProfile:

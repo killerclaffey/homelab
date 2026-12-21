@@ -1,12 +1,12 @@
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 resources:
-  - namespaces.yaml
-  - access.yaml
-  - networking.yaml
-  - manager.yaml
+- namespaces.yaml
+- access.yaml
+- networking.yaml
+- manager.yaml
 configMapGenerator:
-  - name: ly-runner-config
-    namespace: ly-ci-manager
-    files:
-      - config.toml
+- files:
+  - config.toml
+  name: ly-runner-config
+  namespace: ly-ci-manager
