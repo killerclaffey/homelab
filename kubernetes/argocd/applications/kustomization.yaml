@@ -35,4 +35,5 @@ resources:
   - ghostfolio.yaml
   - tailscale.yaml
   - amd-gpu.yaml
+  - llm-bench.yaml
   - mailu.yaml

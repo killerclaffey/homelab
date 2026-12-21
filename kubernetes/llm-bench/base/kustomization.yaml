@@ -1,0 +1,12 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - namespace.yaml
+  - pvc.yaml
+  - job-k84-rocm.yaml
+configMapGenerator:
+  - name: llm-bench-scripts
+    namespace: llm-bench
+    files:
+      - bench.py=scripts/bench.py
+      - models.json=scripts/models.json

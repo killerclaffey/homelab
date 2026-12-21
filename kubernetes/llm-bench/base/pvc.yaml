@@ -1,0 +1,19 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: llm-bench-data
+  namespace: llm-bench
+  annotations:
+    argocd.argoproj.io/sync-options: Prune=false
+    argocd.argoproj.io/sync-wave: "1"
+  labels:
+    app.kubernetes.io/name: llm-bench
+    app.kubernetes.io/instance: llm-bench
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 160Gi
+  storageClassName: tns-nfs-nvme
+  volumeMode: Filesystem
