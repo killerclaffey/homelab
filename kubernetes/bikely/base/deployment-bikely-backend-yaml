@@ -84,6 +84,9 @@ spec:
             configMapKeyRef:
               key: STRAVA_SYNC_TICK_MS
               name: bikely-config
+        # The loopback URL below enqueues Strava syncs on this server.
+        - name: LY_SPLIT_MODE
+          value: "false"
         - name: BIKELY_SERVICE_URL
           valueFrom:
             configMapKeyRef:
@@ -94,7 +97,7 @@ spec:
             secretKeyRef:
               key: LY_SERVICE_TOKEN
               name: bikely-secrets
-        image: image-registry.openshift-image-registry.svc:5000/bikely/backend:v35
+        image: image-registry.openshift-image-registry.svc:5000/bikely/backend:v36
         imagePullPolicy: Always
         livenessProbe:
           failureThreshold: 5
