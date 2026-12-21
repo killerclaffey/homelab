@@ -38,6 +38,13 @@ spec:
         ports:
         - containerPort: 4002
           protocol: TCP
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: 4002
+          periodSeconds: 10
+          timeoutSeconds: 3
+          failureThreshold: 3
         resources:
           limits:
             cpu: '1'

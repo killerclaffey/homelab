@@ -41,13 +41,20 @@ spec:
         ports:
         - containerPort: 4000
           protocol: TCP
+        readinessProbe:
+          httpGet:
+            path: /api/health
+            port: 4000
+          periodSeconds: 10
+          timeoutSeconds: 3
+          failureThreshold: 3
         resources:
           limits:
             cpu: 1000m
-            memory: 1Gi
+            memory: 2Gi
           requests:
             cpu: 250m
-            memory: 512Mi
+            memory: 1Gi
         securityContext:
           allowPrivilegeEscalation: false
           capabilities:
