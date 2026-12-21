@@ -3,6 +3,8 @@ apiVersion: cert-manager.io/v1
 kind: Certificate
 metadata:
   name: bikely-dev-routes
+  annotations:
+    argocd.argoproj.io/sync-options: SkipDryRunOnMissingResource=true
   namespace: bikely-dev
 spec:
   secretName: bikely-dev-routes-tls
