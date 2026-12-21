@@ -16,6 +16,7 @@ resources:
   - namespace.yaml
   - cronjob-strava-sync-tick-yaml
   - pvc-bikely-tiles-pvc-yaml
+  - route-certificate.yaml
   - route-bikely-dev-api-yaml
   - route-bikely-dev-main-yaml
   - route-bikely-dev-tileserver-yaml

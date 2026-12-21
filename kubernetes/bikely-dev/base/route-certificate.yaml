@@ -1,0 +1,41 @@
+# cert-manager stores the private key in this namespace and renews it in place.
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: bikely-dev-routes
+  namespace: bikely-dev
+spec:
+  secretName: bikely-dev-routes-tls
+  dnsNames:
+    - devbikely.claffey.cloud
+    - tiles.devbikely.claffey.cloud
+  issuerRef:
+    group: cert-manager.io
+    kind: ClusterIssuer
+    name: letsencrypt-prod
+---
+# OpenShift routes use externalCertificate to load only this serving secret.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: bikely-dev-route-cert-reader
+  namespace: bikely-dev
+rules:
+  - apiGroups: [""]
+    resources: ["secrets"]
+    resourceNames: ["bikely-dev-routes-tls"]
+    verbs: ["get", "list", "watch"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: bikely-dev-route-cert-reader
+  namespace: bikely-dev
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: bikely-dev-route-cert-reader
+subjects:
+  - kind: ServiceAccount
+    name: router
+    namespace: openshift-ingress
