@@ -60,7 +60,9 @@ const customModelData = {
   name: "Muse Glimmer 1.5 30B (local)",
 };
 
-const aliasValue = JSON.stringify(`${prefix}/${modelId}`);
+// Alias targets the provider node ID so 9router resolves credentials directly.
+// (Model strings with the node prefix still resolve via the provider node table.)
+const aliasValue = JSON.stringify(`${nodeId}/${modelId}`);
 
 const tx = db.transaction(() => {
   db.prepare(

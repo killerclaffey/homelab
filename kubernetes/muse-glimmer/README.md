@@ -36,10 +36,13 @@ The `9router` Deployment gets an init container that idempotently seeds its SQLi
 database with:
 
 - custom OpenAI-compatible provider node `openai-compatible-chat-muse-glimmer`
-  (prefix `muse`, base URL `http://muse-glimmer.llm-bench.svc.cluster.local:8080/v1`)
+  (prefix `muse-glimmer`, base URL `http://muse-glimmer.llm-bench.svc.cluster.local:8080/v1`)
 - API-key connection `muse-glimmer-local` (placeholder local key; llama-server
   ignores it)
-- custom model `muse/muse-glimmer-1.5-30b` and convenient alias `muse-glimmer`
+- custom model `muse-glimmer/muse-glimmer-1.5-30b` and convenient alias `muse-glimmer`
+
+> Note: the prefix is `muse-glimmer`, not `muse`, because `muse` collides with
+> a built-in 9router provider alias.
 
 Client usage through 9Router:
 
@@ -47,7 +50,7 @@ Client usage through 9Router:
 curl http://9router.../v1/chat/completions \
   -H "Authorization: Bearer <9router-api-key>" \
   -H "Content-Type: application/json" \
-  -d '{"model":"muse/muse-glimmer-1.5-30b","messages":[{"role":"user","content":"Hello"}]}'
+  -d '{"model":"muse-glimmer/muse-glimmer-1.5-30b","messages":[{"role":"user","content":"Hello"}]}'
 ```
 
 The first request after idle pauses while the model loads (~1–2 min on k84);
