@@ -402,15 +402,40 @@ class Handler(BaseHTTPRequestHandler):
         finally:
             self.end_chunked()
 
+    def open_upstream_with_keepalive(self, body):
+        """Open the upstream streaming request while emitting SSE keepalive
+        comments; llama-server sends no response headers until prefill finishes."""
+        outcome = {}
+
+        def worker():
+            try:
+                url = UPSTREAM + self.path
+                req = urllib.request.Request(
+                    url, data=body, headers=self.upstream_headers(), method=self.command
+                )
+                try:
+                    outcome["resp"] = OPENER.open(req, timeout=3600)
+                except urllib.error.HTTPError as exc:
+                    outcome["resp"] = exc
+            except Exception as exc:  # noqa: BLE001
+                outcome["error"] = exc
+
+        thread = threading.Thread(target=worker, daemon=True)
+        thread.start()
+        while thread.is_alive():
+            thread.join(timeout=5.0)
+            if thread.is_alive():
+                try:
+                    self.write_chunk(b": keepalive\n\n")
+                except Exception:
+                    self.close_connection = True
+                    raise
+        if "error" in outcome:
+            raise outcome["error"]
+        return outcome["resp"]
+
     def stream_upstream_sse(self, body):
-        url = UPSTREAM + self.path
-        req = urllib.request.Request(
-            url, data=body, headers=self.upstream_headers(), method=self.command
-        )
-        try:
-            resp = OPENER.open(req, timeout=3600)
-        except urllib.error.HTTPError as exc:
-            resp = exc
+        resp = self.open_upstream_with_keepalive(body)
         try:
             status = resp.status
             if status != 200:
