@@ -36,4 +36,5 @@ resources:
   - tailscale.yaml
   - amd-gpu.yaml
   - llm-bench.yaml
+  - muse-glimmer.yaml
   - mailu.yaml

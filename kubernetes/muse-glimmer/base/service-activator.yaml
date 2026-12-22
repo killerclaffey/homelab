@@ -1,0 +1,20 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: muse-glimmer
+  namespace: llm-bench
+  labels:
+    app.kubernetes.io/name: muse-glimmer
+    app.kubernetes.io/instance: muse-glimmer
+    app.kubernetes.io/component: activator
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: muse-glimmer
+    app.kubernetes.io/instance: muse-glimmer
+    app.kubernetes.io/component: activator
+  ports:
+    - name: http
+      port: 8080
+      protocol: TCP
+      targetPort: http

@@ -6,3 +6,8 @@ resources:
   - service.yaml
   - route.yaml
   - deployment.yaml
+configMapGenerator:
+  - name: 9router-seed-scripts
+    namespace: 9router
+    files:
+      - seed-muse-glimmer.js=seed-muse-glimmer.js

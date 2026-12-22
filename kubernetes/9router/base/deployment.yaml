@@ -31,6 +31,50 @@ spec:
         fsGroupChangePolicy: "OnRootMismatch"
         seccompProfile:
           type: RuntimeDefault
+      initContainers:
+        # Idempotently seeds the custom OpenAI-compatible provider for the local
+        # Muse Glimmer endpoint before the main app opens SQLite.
+        - name: seed-muse-glimmer
+          image: docker.io/decolua/9router:0.6.2@sha256:375ee77213cd93806d7cd9cf85eb985868ebb45b8997a82180f0674366a86633
+          imagePullPolicy: IfNotPresent
+          command: ["node", "/scripts/seed-muse-glimmer.js"]
+          env:
+            - name: DB_PATH
+              value: /app/data/db/data.sqlite
+            - name: MUSE_NODE_ID
+              value: openai-compatible-chat-muse-glimmer
+            - name: MUSE_CONNECTION_ID
+              value: muse-glimmer-local
+            - name: MUSE_PREFIX
+              value: muse
+            - name: MUSE_MODEL_ID
+              value: muse-glimmer-1.5-30b
+            - name: MUSE_ALIAS
+              value: muse-glimmer
+            - name: MUSE_BASE_URL
+              value: http://muse-glimmer.llm-bench.svc.cluster.local:8080/v1
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+            privileged: false
+            runAsNonRoot: true
+            seccompProfile:
+              type: RuntimeDefault
+          resources:
+            requests:
+              cpu: 20m
+              memory: 64Mi
+            limits:
+              cpu: 200m
+              memory: 256Mi
+          volumeMounts:
+            - name: data
+              mountPath: /app/data
+            - name: seed-scripts
+              mountPath: /scripts
+              readOnly: true
       containers:
         - name: 9router
           image: docker.io/decolua/9router:0.6.2@sha256:375ee77213cd93806d7cd9cf85eb985868ebb45b8997a82180f0674366a86633
@@ -107,3 +151,7 @@ spec:
         - name: data
           persistentVolumeClaim:
             claimName: 9router-data
+        - name: seed-scripts
+          configMap:
+            name: 9router-seed-scripts
+            defaultMode: 0444

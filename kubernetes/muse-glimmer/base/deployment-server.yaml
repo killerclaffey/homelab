@@ -1,0 +1,126 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: muse-glimmer-server
+  namespace: llm-bench
+  labels:
+    app.kubernetes.io/name: muse-glimmer
+    app.kubernetes.io/instance: muse-glimmer
+    app.kubernetes.io/component: server
+    app.kubernetes.io/part-of: local-ai
+spec:
+  # Git declares scale-to-zero; the activator scales this up/down at runtime.
+  # ArgoCD ignores /spec/replicas for this Deployment (see the Application).
+  replicas: 0
+  revisionHistoryLimit: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: muse-glimmer
+      app.kubernetes.io/instance: muse-glimmer
+      app.kubernetes.io/component: server
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: muse-glimmer
+        app.kubernetes.io/instance: muse-glimmer
+        app.kubernetes.io/component: server
+        app.kubernetes.io/part-of: local-ai
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      terminationGracePeriodSeconds: 30
+      nodeSelector:
+        kubernetes.io/hostname: k84.okd.claffey.cloud
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: llama-server
+          image: ghcr.io/ggml-org/llama.cpp:full-vulkan@sha256:92aac09b9adbb7a6d19ee02693db5715420b480e01ee16b680c3976a91a2995a
+          imagePullPolicy: IfNotPresent
+          command:
+            - /app/llama-server
+            - -m
+            - /data/models/muse-glimmer-1.5-30b/Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf
+            - -ngl
+            - "999"
+            - --host
+            - 0.0.0.0
+            - --port
+            - "8080"
+            - -c
+            - "16384"
+            - --parallel
+            - "1"
+            - --alias
+            - muse-glimmer-1.5-30b
+            - --jinja
+          env:
+            - name: HOME
+              value: /tmp
+            - name: TMPDIR
+              value: /tmp
+            - name: XDG_CACHE_HOME
+              value: /tmp/.cache
+            - name: HSA_OVERRIDE_GFX_VERSION
+              value: "11.0.0"
+          ports:
+            - name: http
+              containerPort: 8080
+              protocol: TCP
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+            runAsNonRoot: true
+            readOnlyRootFilesystem: true
+            seccompProfile:
+              type: RuntimeDefault
+          resources:
+            requests:
+              cpu: "1"
+              memory: "4Gi"
+              amd.com/gpu: "1"
+            limits:
+              cpu: "16"
+              memory: "48Gi"
+              amd.com/gpu: "1"
+          startupProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 5
+            timeoutSeconds: 5
+            failureThreshold: 72
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 3
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            periodSeconds: 30
+            timeoutSeconds: 5
+            failureThreshold: 5
+          volumeMounts:
+            - name: data
+              mountPath: /data
+              readOnly: true
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: llm-bench-data
+            readOnly: true
+        - name: tmp
+          emptyDir: {}
