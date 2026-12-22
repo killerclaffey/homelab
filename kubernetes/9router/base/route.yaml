@@ -1,6 +1,10 @@
 apiVersion: route.openshift.io/v1
 kind: Route
 metadata:
+  annotations:
+    # Local Muse Glimmer prefill for large coding-agent prompts takes >30s;
+    # the default HAProxy route timeout would return 503 mid-request.
+    haproxy.router.openshift.io/timeout: 10m
   labels:
     app.kubernetes.io/instance: 9router
     app.kubernetes.io/name: 9router
