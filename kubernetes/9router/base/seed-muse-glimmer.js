@@ -16,7 +16,9 @@ if (!fs.existsSync(DB_PATH)) {
 
 const nodeId = process.env.MUSE_NODE_ID || "openai-compatible-chat-muse-glimmer";
 const connectionId = process.env.MUSE_CONNECTION_ID || "muse-glimmer-local";
-const prefix = process.env.MUSE_PREFIX || "muse";
+// Note: "muse" collides with a built-in 9router provider alias, so use a
+// dedicated custom-node prefix that cannot be resolved to a built-in provider.
+const prefix = process.env.MUSE_PREFIX || "muse-glimmer";
 const baseUrl = (
   process.env.MUSE_BASE_URL ||
   "http://muse-glimmer.llm-bench.svc.cluster.local:8080/v1"

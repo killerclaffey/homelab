@@ -46,7 +46,7 @@ spec:
             - name: MUSE_CONNECTION_ID
               value: muse-glimmer-local
             - name: MUSE_PREFIX
-              value: muse
+              value: muse-glimmer
             - name: MUSE_MODEL_ID
               value: muse-glimmer-1.5-30b
             - name: MUSE_ALIAS
