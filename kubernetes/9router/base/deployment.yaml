@@ -93,6 +93,13 @@ spec:
               value: "production"
             - name: NEXT_TELEMETRY_DISABLED
               value: "1"
+            # Local Muse Glimmer on the 780M iGPU can take >60s to prefill a
+            # large coding-agent prompt (plus cold-start model load) before it
+            # sends response headers. Default 60s connect timeout causes 502s.
+            - name: FETCH_CONNECT_TIMEOUT_MS
+              value: "600000"
+            - name: STREAM_FIRST_CHUNK_TIMEOUT_MS
+              value: "600000"
             - name: INITIAL_PASSWORD
               valueFrom:
                 secretKeyRef:
