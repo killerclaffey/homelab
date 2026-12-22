@@ -3,7 +3,7 @@ kind: Kustomization
 resources:
   - namespace.yaml
   - pvc.yaml
-  - job-k81-rocm.yaml
+  - job-k81-vulkan.yaml
 generatorOptions:
   disableNameSuffixHash: true
 configMapGenerator:
