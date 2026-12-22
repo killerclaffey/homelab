@@ -1,23 +1,23 @@
 apiVersion: batch/v1
 kind: Job
 metadata:
-  name: llm-bench-k84-vulkan-r1
+  name: llm-bench-k84-inkling-rocm-r1
   namespace: llm-bench
   annotations:
     argocd.argoproj.io/sync-wave: "2"
   labels:
     app.kubernetes.io/name: llm-bench
     app.kubernetes.io/instance: llm-bench
-    app.kubernetes.io/component: k84-vulkan
+    app.kubernetes.io/component: k84-inkling-rocm
 spec:
   backoffLimit: 1
-  activeDeadlineSeconds: 14400
+  activeDeadlineSeconds: 10800
   template:
     metadata:
       labels:
         app.kubernetes.io/name: llm-bench
         app.kubernetes.io/instance: llm-bench
-        app.kubernetes.io/component: k84-vulkan
+        app.kubernetes.io/component: k84-inkling-rocm
     spec:
       automountServiceAccountToken: false
       enableServiceLinks: false
@@ -31,7 +31,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: bench
-          image: ghcr.io/ggml-org/llama.cpp:full-vulkan@sha256:92aac09b9adbb7a6d19ee02693db5715420b480e01ee16b680c3976a91a2995a
+          image: ghcr.io/ggml-org/llama.cpp:full-rocm@sha256:55e2f7ac3650ae35ccee95fac650c769c07a02bf7618a3eb1cf3c099ac7fb2d1
           imagePullPolicy: IfNotPresent
           command:
             - /usr/bin/python3
@@ -46,9 +46,13 @@ spec:
             - name: BENCH_NODE
               value: k84
             - name: BENCH_BACKENDS
-              value: vulkan
+              value: rocm,cpu
+            - name: BENCH_MODEL_IDS
+              value: inkling-2-mini,gemma-4-12b-it,qwen3.8-27b
+            - name: BENCH_CPU_THREADS
+              value: "16"
             - name: BENCH_SERVER
-              value: "0"
+              value: "1"
             - name: HSA_OVERRIDE_GFX_VERSION
               value: "11.0.0"
           securityContext:

@@ -3,7 +3,7 @@ kind: Kustomization
 resources:
   - namespace.yaml
   - pvc.yaml
-  - job-k84-vulkan.yaml
+  - job-k84-inkling-rocm.yaml
 generatorOptions:
   disableNameSuffixHash: true
 configMapGenerator:
