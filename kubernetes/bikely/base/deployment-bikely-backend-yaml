@@ -97,7 +97,7 @@ spec:
             secretKeyRef:
               key: LY_SERVICE_TOKEN
               name: bikely-secrets
-        image: image-registry.openshift-image-registry.svc:5000/bikely/backend:v36
+        image: image-registry.openshift-image-registry.svc:5000/bikely/backend:v37
         imagePullPolicy: Always
         livenessProbe:
           failureThreshold: 5
