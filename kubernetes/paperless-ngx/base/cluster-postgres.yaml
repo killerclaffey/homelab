@@ -17,7 +17,7 @@ spec:
         barmanObjectName: paperless-minio-store
         serverName: paperless-pg18
   enablePDB: false
-  imageName: "ghcr.io/cloudnative-pg/postgresql:18.7-system-trixie@sha256:c437b7c6c00aa7e66f5d6de1dd83602391fdebd4ff776ffb1ab7aaba5e7351ad"
+  imageName: "ghcr.io/cloudnative-pg/postgresql:18.7-system-trixie@sha256:c3c5892ccc22ed7767e3ba27dedfe6befe460d4b2a8aaa4b0371c1041b2dc701"
   instances: 1
   imagePullPolicy: IfNotPresent
   logLevel: info
