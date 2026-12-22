@@ -43,7 +43,7 @@ spec:
             - name: TS_HOSTNAME
               value: okd-gateway
             - name: TS_ROUTES
-              value: "10.0.20.0/24,172.30.0.0/16"
+              value: "10.0.20.0/24,172.30.0.0/16,10.0.0.1/32"
             - name: TS_EXTRA_ARGS
               value: "--accept-routes=false"
             - name: TS_SOCKS5_SERVER
