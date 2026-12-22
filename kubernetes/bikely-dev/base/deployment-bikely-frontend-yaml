@@ -27,7 +27,7 @@ spec:
       - env:
         - name: VITE_API_URL
           value: https://devbikely.claffey.cloud/api
-        image: image-registry.openshift-image-registry.svc:5000/bikely-dev/fitness-app-frontend:v54
+        image: image-registry.openshift-image-registry.svc:5000/bikely-dev/fitness-app-frontend:v55
         imagePullPolicy: IfNotPresent
         name: frontend
         ports:
