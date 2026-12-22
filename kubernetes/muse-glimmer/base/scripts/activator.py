@@ -215,6 +215,25 @@ class Handler(BaseHTTPRequestHandler):
                 },
             )
             return
+        # Model discovery must not wake an idle GPU model. 9router and OpenCode
+        # refresh /v1/models periodically; the local llama-server only serves one
+        # fixed model alias, so answer this statically.
+        if path == "/v1/models":
+            self.send_json(
+                200,
+                {
+                    "object": "list",
+                    "data": [
+                        {
+                            "id": os.environ.get("MODEL_ID", "muse-glimmer-1.5-30b"),
+                            "object": "model",
+                            "created": 0,
+                            "owned_by": "local",
+                        }
+                    ],
+                },
+            )
+            return
         self.handle_proxy()
 
     def do_POST(self):
