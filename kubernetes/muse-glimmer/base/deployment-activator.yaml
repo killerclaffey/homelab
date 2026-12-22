@@ -42,7 +42,7 @@ spec:
           image: registry.access.redhat.com/ubi9/python-312-minimal@sha256:fab851daa6db1c0738838023d517d1bdc74f3e80976f757d0f100b3e07297264
           imagePullPolicy: IfNotPresent
           command:
-            - /usr/bin/python3
+            - python3
             - /scripts/activator.py
           env:
             - name: HOME
