@@ -17,7 +17,7 @@ spec:
         barmanObjectName: gitlab-rails-minio-store
         serverName: gitlab-rails-pg17
   enablePDB: false
-  imageName: "ghcr.io/cloudnative-pg/postgresql:17-system-trixie@sha256:6b8f23131e02fb4f2765fd1c7f9bca1c09a0b8b5aa90d69a3c5e8e5c60fa3d76"
+  imageName: "ghcr.io/cloudnative-pg/postgresql:17-system-trixie@sha256:9031753b7f53a7a5196ad877cf1f11daf13139a64e49244264c8ba032afede3c"
   instances: 1
   imagePullPolicy: IfNotPresent
   logLevel: info
