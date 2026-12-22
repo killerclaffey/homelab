@@ -34,6 +34,6 @@ metadata:
 spec:
   hard:
     pods: "4"
-    limits.cpu: "12"
-    limits.memory: 20Gi
-    limits.ephemeral-storage: 40Gi
+    limits.cpu: "18"
+    limits.memory: 32Gi
+    limits.ephemeral-storage: 56Gi
