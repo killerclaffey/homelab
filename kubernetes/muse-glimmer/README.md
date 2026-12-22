@@ -26,6 +26,11 @@ Service muse-glimmer  ──►  Deployment muse-glimmer-activator (always on, t
   requests, the activator scales the server back to 0.
 - **Discovery does not wake**: `GET /v1/models` is answered statically by the
   activator, so 9Router/OpenCode periodic model refreshes don't spin up the GPU.
+- **Streaming keepalive**: for `stream: true` requests the activator sends SSE
+  `: keepalive` comments every 5s while the model wakes/prefills, so the
+  OpenShift HAProxy route's 30s client timeout and 9Router don't drop slow
+  first-token requests. The 9Router route/upstream timeouts are also raised
+  (`haproxy.router.openshift.io/timeout: 10m`, `FETCH_CONNECT_TIMEOUT_MS=600000`).
 - **Least privilege**: the activator ServiceAccount can only `get` the one
   Deployment and `get/patch/update` its scale subresource in `llm-bench`.
 - **OKD**: PSA `restricted` namespace from `llm-bench`; non-root, dropped caps,

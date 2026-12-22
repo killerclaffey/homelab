@@ -271,47 +271,175 @@ class Handler(BaseHTTPRequestHandler):
             return b"".join(chunks)
         return None
 
-    def handle_proxy(self):
-        body = self.read_body()
-        with state_lock:
-            state["in_flight"] += 1
-            state["last_activity"] = time.monotonic()
-        try:
-            ensure_awake()
-            self.proxy_request(body)
-        except TimeoutError as exc:
-            log(f"wake timeout: {exc}")
-            self.send_json(
-                503,
-                {
-                    "error": {
-                        "message": str(exc),
-                        "type": "service_unavailable",
-                    }
-                },
-            )
-        except Exception as exc:
-            log(f"proxy error: {exc}")
+    def is_streaming_request(self, body):
+        if self.command != "POST" or not body:
+            return False
+        path = self.path.split("?", 1)[0]
+        if not (
+            path.endswith("/chat/completions")
+            or path.endswith("/messages")
+            or path.endswith("/completions")
+        ):
+            return False
+        ctype = (self.headers.get("Content-Type") or "").lower()
+        if "json" in ctype or not ctype:
             try:
-                self.send_json(
-                    502,
-                    {"error": {"message": f"upstream proxy error: {exc}", "type": "bad_gateway"}},
-                )
+                data = json.loads(body.decode("utf-8"))
+                if isinstance(data, dict) and data.get("stream") is True:
+                    return True
             except Exception:
                 pass
-        finally:
-            with state_lock:
-                state["in_flight"] -= 1
-                state["last_activity"] = time.monotonic()
+        return "text/event-stream" in (self.headers.get("Accept") or "").lower()
 
-    def proxy_request(self, body):
-        url = UPSTREAM + self.path
+    def upstream_headers(self):
         headers = {}
         for key, value in self.headers.items():
             lower = key.lower()
             if lower in HOP_BY_HOP or lower in ("host", "content-length"):
                 continue
             headers[key] = value
+        return headers
+
+    def write_chunk(self, data):
+        self.wfile.write(f"{len(data):X}\r\n".encode("ascii"))
+        self.wfile.write(data)
+        self.wfile.write(b"\r\n")
+        self.wfile.flush()
+
+    def end_chunked(self):
+        try:
+            self.wfile.write(b"0\r\n\r\n")
+            self.wfile.flush()
+        except Exception:
+            pass
+
+    def ensure_awake_with_keepalive(self):
+        """Wake the model while sending SSE comments so upstream proxies
+        (OpenShift HAProxy default 30s client timeout, 9router) don't drop the
+        connection during model load / long prompt prefill."""
+        outcome = {}
+
+        def worker():
+            try:
+                ensure_awake()
+                outcome["ok"] = True
+            except Exception as exc:  # noqa: BLE001
+                outcome["error"] = exc
+
+        thread = threading.Thread(target=worker, daemon=True)
+        thread.start()
+        while thread.is_alive():
+            thread.join(timeout=5.0)
+            if thread.is_alive():
+                try:
+                    self.write_chunk(b": keepalive\n\n")
+                except Exception:
+                    self.close_connection = True
+                    raise
+        if "error" in outcome:
+            raise outcome["error"]
+
+    def handle_proxy(self):
+        self._sse_started = False
+        body = self.read_body()
+        with state_lock:
+            state["in_flight"] += 1
+            state["last_activity"] = time.monotonic()
+        try:
+            if self.is_streaming_request(body):
+                self.handle_streaming_proxy(body)
+                return
+            ensure_awake()
+            self.proxy_request(body)
+        except TimeoutError as exc:
+            log(f"wake timeout: {exc}")
+            if not self._sse_started:
+                self.send_json(
+                    503,
+                    {
+                        "error": {
+                            "message": str(exc),
+                            "type": "service_unavailable",
+                        }
+                    },
+                )
+        except Exception as exc:
+            log(f"proxy error: {exc}")
+            if not self._sse_started:
+                try:
+                    self.send_json(
+                        502,
+                        {"error": {"message": f"upstream proxy error: {exc}", "type": "bad_gateway"}},
+                    )
+                except Exception:
+                    pass
+        finally:
+            with state_lock:
+                state["in_flight"] -= 1
+                state["last_activity"] = time.monotonic()
+
+    def handle_streaming_proxy(self, body):
+        self._sse_started = True
+        self.send_response(200)
+        self.send_header("Content-Type", "text/event-stream; charset=utf-8")
+        self.send_header("Cache-Control", "no-cache, no-transform")
+        self.send_header("X-Accel-Buffering", "no")
+        self.send_header("Transfer-Encoding", "chunked")
+        self.end_headers()
+        try:
+            self.ensure_awake_with_keepalive()
+            self.stream_upstream_sse(body)
+        except Exception as exc:
+            log(f"streaming proxy error: {exc}")
+            try:
+                payload = json.dumps(
+                    {"error": {"message": str(exc), "type": "upstream_error"}}
+                ).encode("utf-8")
+                self.write_chunk(b"data: " + payload + b"\n\n")
+                self.write_chunk(b"data: [DONE]\n\n")
+            except Exception:
+                pass
+        finally:
+            self.end_chunked()
+
+    def stream_upstream_sse(self, body):
+        url = UPSTREAM + self.path
+        req = urllib.request.Request(
+            url, data=body, headers=self.upstream_headers(), method=self.command
+        )
+        try:
+            resp = OPENER.open(req, timeout=3600)
+        except urllib.error.HTTPError as exc:
+            resp = exc
+        try:
+            status = resp.status
+            if status != 200:
+                detail = resp.read(4096).decode("utf-8", errors="replace")
+                log(f"upstream returned {status}: {detail[:300]}")
+                payload = json.dumps(
+                    {
+                        "error": {
+                            "message": f"upstream returned {status}",
+                            "type": "upstream_error",
+                            "detail": detail[:1000],
+                        }
+                    }
+                ).encode("utf-8")
+                self.write_chunk(b"data: " + payload + b"\n\n")
+                self.write_chunk(b"data: [DONE]\n\n")
+                return
+            reader = getattr(resp, "read1", None) or resp.read
+            while True:
+                chunk = reader(8192)
+                if not chunk:
+                    break
+                self.write_chunk(chunk)
+        finally:
+            resp.close()
+
+    def proxy_request(self, body):
+        url = UPSTREAM + self.path
+        headers = self.upstream_headers()
         req = urllib.request.Request(url, data=body, headers=headers, method=self.command)
         try:
             resp = OPENER.open(req, timeout=3600)
@@ -340,20 +468,18 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
 
         try:
+            reader = getattr(resp, "read1", None) or resp.read
             while True:
-                chunk = resp.read(4096)
+                chunk = reader(4096)
                 if not chunk:
                     break
                 if chunked:
-                    self.wfile.write(f"{len(chunk):X}\r\n".encode("ascii"))
-                    self.wfile.write(chunk)
-                    self.wfile.write(b"\r\n")
+                    self.write_chunk(chunk)
                 else:
                     self.wfile.write(chunk)
-                self.wfile.flush()
+                    self.wfile.flush()
             if chunked:
-                self.wfile.write(b"0\r\n\r\n")
-                self.wfile.flush()
+                self.end_chunked()
         finally:
             resp.close()
 
