@@ -31,7 +31,7 @@ data:
       k81) NODE_TB_IP="10.0.50.81"; NODE_LAN_IP="10.0.20.100" ;;
       k82) NODE_TB_IP="10.0.50.82"; NODE_LAN_IP="10.0.20.101" ;;
       k83) NODE_TB_IP="10.0.50.83"; NODE_LAN_IP="10.0.20.102" ;;
-      k84) NODE_TB_IP="10.0.50.84"; NODE_LAN_IP="10.0.20.103" ;;
+      k84) NODE_TB_IP="10.0.50.84"; NODE_LAN_IP="10.0.20.105" ;;
       *)   echo "[nvme-multipath-sync] unknown host: $HOST" >&2; exit 1 ;;
     esac
 
