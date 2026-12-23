@@ -28,7 +28,7 @@ spec:
       schedulerName: default-scheduler
       containers:
         - name: imap
-          image: ghcr.io/mailu/dovecot:2024.06.79@sha256:9c48c7956a13cb051f08498e3b42875eda4373ce4ef090d90748d47948bb45a9
+          image: ghcr.io/mailu/dovecot:2024.06.82@sha256:a9e2ea9be01f3d7546af074dc29d58a06cde9044408eb682abba2d2055dea49d
           envFrom:
             - configMapRef:
                 name: mailu-config

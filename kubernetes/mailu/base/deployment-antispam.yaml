@@ -28,7 +28,7 @@ spec:
       schedulerName: default-scheduler
       containers:
         - name: antispam
-          image: ghcr.io/mailu/rspamd:2024.06.79@sha256:070769077d3171469bedc135209839de00f33f17b9798283ecedc7e8fc104277
+          image: ghcr.io/mailu/rspamd:2024.06.82@sha256:422fe9a3c5b19b2e070348618e94ad18c9d14875c3fca2f5a136de90dcc9daa4
           envFrom:
             - configMapRef:
                 name: mailu-config
