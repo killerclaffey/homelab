@@ -40,6 +40,15 @@ spec:
                 namespace = "gitlab-runner"
                 image = "registry.access.redhat.com/ubi9/ubi-minimal:latest"
                 privileged = false
+                cpu_request = "500m"
+                memory_request = "1Gi"
+                memory_limit = "6Gi"
+                helper_cpu_request = "100m"
+                helper_memory_request = "128Mi"
+                helper_memory_limit = "768Mi"
+                service_cpu_request = "100m"
+                service_memory_request = "128Mi"
+                service_memory_limit = "1Gi"
         securityContext:
           runAsUser: null
         podSecurityContext:
