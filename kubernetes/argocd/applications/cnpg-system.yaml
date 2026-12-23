@@ -21,6 +21,9 @@ spec:
         releaseName: cnpg
         values: |
           fullnameOverride: cnpg
+          resources:
+            requests: {cpu: 50m, memory: 256Mi}
+            limits: {memory: 768Mi}
           crds:
             create: true
           serviceAccount:
@@ -40,6 +43,9 @@ spec:
       helm:
         releaseName: plugin-barman-cloud
         values: |
+          resources:
+            requests: {cpu: 25m, memory: 64Mi}
+            limits: {memory: 256Mi}
           crds:
             create: true
           serviceAccount:

@@ -27,6 +27,12 @@ spec:
             enabled: true
           # No NFD on this cluster; every node has a GPU, so run everywhere.
           node_selector_enabled: false
+          dp:
+            image:
+              tag: "1.31.0.12@sha256:6437c74f6566e5d11c20c42369fca7194315943aea91f7bd6c98de1b19caf117"
+            resources:
+              requests: {cpu: 10m, memory: 32Mi}
+              limits: {memory: 128Mi}
           # Device plugin container: spc_t lets it connect to kubelet.sock
           # (SELinux denies container_t). SCC: hostmount-anyuid-v2.
           securityContext:
@@ -38,6 +44,11 @@ spec:
               type: spc_t
           # Labeller must open /dev/dri/card* + /dev/kfd. SCC: privileged.
           lbl:
+            image:
+              tag: "labeller-1.31.0.12@sha256:c7a7a8634b0a29f230e923858c4bd8c670446d6ae3f1f4f60a96fcd26632c6c3"
+            resources:
+              requests: {cpu: 10m, memory: 64Mi}
+              limits: {memory: 256Mi}
             securityContext:
               privileged: true
               # chart default is false, which is invalid alongside privileged
