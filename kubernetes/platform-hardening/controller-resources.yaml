@@ -1,0 +1,107 @@
+# These controllers already exist. Only reconcile the fields below via
+# server-side apply. Keep their installation and lifecycle outside this app.
+apiVersion: operators.coreos.com/v1alpha1
+kind: Subscription
+metadata:
+  name: cert-manager
+  namespace: okd-cert-manager
+  annotations:
+    argocd.argoproj.io/sync-options: Prune=false,Delete=false,ServerSideApply=true,DisableClientSideApplyMigration=true
+spec:
+  channel: stable
+  installPlanApproval: Automatic
+  name: cert-manager
+  source: community-operators
+  sourceNamespace: openshift-marketplace
+  config:
+    resources:
+      requests: {cpu: 25m, memory: 192Mi}
+      limits: {memory: 512Mi}
+---
+apiVersion: operators.coreos.com/v1alpha1
+kind: Subscription
+metadata:
+  name: project-quay
+  namespace: quay
+  annotations:
+    argocd.argoproj.io/sync-options: Prune=false,Delete=false,ServerSideApply=true,DisableClientSideApplyMigration=true
+spec:
+  channel: stable-3.16
+  installPlanApproval: Automatic
+  name: project-quay
+  source: community-operators
+  sourceNamespace: openshift-marketplace
+  config:
+    resources:
+      requests: {cpu: 25m, memory: 192Mi}
+      limits: {memory: 512Mi}
+---
+apiVersion: cdi.kubevirt.io/v1beta1
+kind: CDI
+metadata:
+  name: cdi
+  annotations:
+    argocd.argoproj.io/sync-options: Prune=false,Delete=false,ServerSideApply=true,DisableClientSideApplyMigration=true,Validate=false
+spec:
+  customizeComponents:
+    patches:
+      - resourceName: cdi-apiserver
+        resourceType: Deployment
+        type: strategic
+        patch: >-
+          {"spec":{"template":{"spec":{"containers":[{"name":"cdi-apiserver","resources":{"limits":{"memory":"384Mi"}}}]}}}}
+      - resourceName: cdi-deployment
+        resourceType: Deployment
+        type: strategic
+        patch: >-
+          {"spec":{"template":{"spec":{"containers":[{"name":"cdi-deployment","resources":{"limits":{"memory":"768Mi"}}}]}}}}
+      - resourceName: cdi-uploadproxy
+        resourceType: Deployment
+        type: strategic
+        patch: >-
+          {"spec":{"template":{"spec":{"containers":[{"name":"cdi-uploadproxy","resources":{"limits":{"memory":"256Mi"}}}]}}}}
+---
+apiVersion: operator.open-cluster-management.io/v1
+kind: ClusterManager
+metadata:
+  name: cluster-manager
+  annotations:
+    argocd.argoproj.io/sync-options: Prune=false,Delete=false,ServerSideApply=true,DisableClientSideApplyMigration=true,Validate=false
+spec:
+  resourceRequirement:
+    type: ResourceRequirement
+    resourceRequirements:
+      requests: {cpu: 25m, memory: 128Mi}
+      limits: {memory: 512Mi}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cluster-manager
+  namespace: open-cluster-management
+  annotations:
+    argocd.argoproj.io/sync-options: Prune=false,Delete=false,ServerSideApply=true,DisableClientSideApplyMigration=true,Validate=false
+spec:
+  template:
+    spec:
+      containers:
+        - name: registration-operator
+          resources:
+            limits:
+              memory: 768Mi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cdi-operator
+  namespace: cdi
+  annotations:
+    argocd.argoproj.io/sync-options: Prune=false,Delete=false,ServerSideApply=true,DisableClientSideApplyMigration=true,Validate=false
+spec:
+  template:
+    spec:
+      containers:
+        - name: cdi-operator
+          resources:
+            limits:
+              memory: 768Mi

@@ -4,3 +4,4 @@ resources:
   - kubeletconfig-master-resources.yaml
   - kubeletconfig-worker-resources.yaml
   - machineconfig-boot-network-gate.yaml
+  - controller-resources.yaml
