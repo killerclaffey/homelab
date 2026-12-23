@@ -240,6 +240,10 @@ spec:
             - name: scratch
               mountPath: /scratch
           env:
+            # Kopia writes its local repository configuration below $HOME.
+            # The OKD-assigned non-root UID cannot create /udmrepo.
+            - name: HOME
+              value: /scratch
             - name: VELERO_SCRATCH_DIR
               value: /scratch
             - name: VELERO_NAMESPACE
