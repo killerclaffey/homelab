@@ -63,6 +63,8 @@ spec:
           name: service
           protocol: TCP
         resources:
+          limits:
+            memory: 1Gi
           requests:
             cpu: 100m
             memory: 128Mi
@@ -94,6 +96,8 @@ spec:
         imagePullPolicy: IfNotPresent
         name: configure
         resources:
+          limits:
+            memory: 512Mi
           requests:
             cpu: 50m
         securityContext:

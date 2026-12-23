@@ -12,7 +12,30 @@ spec:
       certmanager:
         install: false
       gitlab:
+        kas:
+          init:
+            resources:
+              limits:
+                memory: 1Gi
+          resources:
+            limits:
+              memory: 512Mi
+        gitlab-exporter:
+          init:
+            resources:
+              limits:
+                memory: 1Gi
+          resources:
+            limits:
+              memory: 512Mi
         gitaly:
+          init:
+            resources:
+              limits:
+                memory: 1Gi
+          resources:
+            limits:
+              memory: 4Gi
           git:
             config:
               - key: safe.directory
@@ -21,12 +44,26 @@ spec:
             size: 50Gi
             storageClass: truenas-nfs-bulk
         gitlab-shell:
+          init:
+            resources:
+              limits:
+                memory: 1Gi
+          resources:
+            limits:
+              memory: 512Mi
+            requests:
+              cpu: 25m
+              memory: 64Mi
           maxReplicas: 2
           minReplicas: 1
           service:
             nodePort: 32022
             type: NodePort
         sidekiq:
+          init:
+            resources:
+              limits:
+                memory: 1Gi
           resources:
             limits:
               cpu: "1"
@@ -35,12 +72,27 @@ spec:
               cpu: 100m
               memory: 600M
         toolbox:
+          init:
+            resources:
+              limits:
+                memory: 1Gi
+          resources:
+            limits:
+              memory: 2Gi
           backups:
             objectStorage:
               config:
                 key: config
                 secret: gitlab-object-storage-s3cmd
         webservice:
+          init:
+            resources:
+              limits:
+                memory: 1Gi
+          workhorse:
+            resources:
+              limits:
+                memory: 512Mi
           maxReplicas: 2
           minReplicas: 1
           resources:
@@ -92,6 +144,13 @@ spec:
       prometheus:
         install: false
       registry:
+        init:
+          resources:
+            limits:
+              memory: 1Gi
+        resources:
+          limits:
+            memory: 1Gi
         storage:
           key: config
           redirect:
