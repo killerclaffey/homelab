@@ -24,6 +24,10 @@ data:
       *)   echo "Unknown host: $HOST" >&2; exit 1 ;;
     esac
 
+    # A sandbox restart can rerun this init container with the old emptyDir.
+    # Reclaim only generated files before rewriting them without DAC_OVERRIDE.
+    chown 0:0 /etc/frr-generated
+    rm -f /etc/frr-generated/frr.conf /etc/frr-generated/daemons /etc/frr-generated/vtysh.conf
     cat > /etc/frr-generated/frr.conf <<EOF
     frr defaults datacenter
     hostname ${HOST}
