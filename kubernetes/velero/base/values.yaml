@@ -20,4 +20,5 @@ initContainers:
 credentials:
   useSecret: true
   name: velero-credentials
+# Kustomize uses the OKD-specific node-agent.yaml alongside the rendered server.
 deployNodeAgent: false
