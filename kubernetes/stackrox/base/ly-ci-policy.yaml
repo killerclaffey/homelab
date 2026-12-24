@@ -1,0 +1,32 @@
+apiVersion: config.stackrox.io/v1alpha1
+kind: SecurityPolicy
+metadata:
+  name: ly-ci-unexpected-access
+  namespace: stackrox
+spec:
+  policyName: Ly CI jobs - non-runner exec or attach
+  description: Detect interactive access to CI jobs by anyone except the expected runner.
+  rationale: The built-in policies exclude routine runner job names.
+  remediation: Verify the requesting identity and the corresponding GitLab pipeline.
+  categories: [Kubernetes Events]
+  lifecycleStages: [RUNTIME]
+  severity: HIGH_SEVERITY
+  eventSource: DEPLOYMENT_EVENT
+  disabled: false
+  scope:
+    - cluster: 25ac95ba-3a06-47e8-923a-7203e1f2e014
+      namespace: ly-ci-jobs
+  policySections:
+    - sectionName: Non-runner API access
+      policyGroups:
+        - fieldName: Kubernetes Resource
+          booleanOperator: OR
+          negate: false
+          values:
+            - value: PODS_EXEC
+            - value: PODS_ATTACH
+        - fieldName: Kubernetes User Name
+          booleanOperator: OR
+          negate: true
+          values:
+            - value: system:serviceaccount:ly-ci-manager:ly-runner

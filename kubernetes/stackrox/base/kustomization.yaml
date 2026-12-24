@@ -18,3 +18,4 @@ resources:
   - external-secret.yaml
   - central.yaml
   - secured-cluster.yaml
+  - ly-ci-policy.yaml
