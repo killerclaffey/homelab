@@ -3,5 +3,6 @@ kind: Kustomization
 resources:
   - namespace.yaml
   - velero-manifests.yaml
+  - nas-backup-storage.yaml
   - node-agent.yaml
   - schedule-daily.yaml

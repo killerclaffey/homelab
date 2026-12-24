@@ -1,0 +1,52 @@
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: velero-nas-credentials
+  namespace: velero
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
+spec:
+  refreshInterval: 1h
+  secretStoreRef:
+    name: vault
+    kind: ClusterSecretStore
+  target:
+    name: velero-nas-credentials
+    creationPolicy: Owner
+    deletionPolicy: Retain
+    template:
+      engineVersion: v2
+      data:
+        cloud: |
+          [default]
+          aws_access_key_id={{ .accessKey }}
+          aws_secret_access_key={{ .secretKey }}
+  data:
+    - secretKey: accessKey
+      remoteRef:
+        key: homelab/velero/minio
+        property: access-key-id
+    - secretKey: secretKey
+      remoteRef:
+        key: homelab/velero/minio
+        property: secret-access-key
+---
+apiVersion: velero.io/v1
+kind: BackupStorageLocation
+metadata:
+  name: nas
+  namespace: velero
+spec:
+  provider: aws
+  default: false
+  credential:
+    name: velero-nas-credentials
+    key: cloud
+  accessMode: ReadWrite
+  objectStorage:
+    bucket: velero-backups
+    prefix: okd
+  config:
+    region: us-east-1
+    s3ForcePathStyle: "true"
+    s3Url: https://minio.claffey.cloud:9000
