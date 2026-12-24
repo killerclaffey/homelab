@@ -9,6 +9,13 @@ metadata:
   labels:
     app.kubernetes.io/instance: paperless-ngx
 spec:
+  plugins:
+    - name: barman-cloud.cloudnative-pg.io
+      enabled: true
+      isWALArchiver: true
+      parameters:
+        barmanObjectName: paperless-minio-store
+        serverName: paperless-pg18
   enablePDB: false
   imageName: "ghcr.io/cloudnative-pg/postgresql:18.7-system-trixie@sha256:c437b7c6c00aa7e66f5d6de1dd83602391fdebd4ff776ffb1ab7aaba5e7351ad"
   instances: 1
