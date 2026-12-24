@@ -1,0 +1,9 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - audit.yaml
+  - dashboard.yaml
+configMapGenerator:
+  - name: security-audit-code
+    namespace: monitoring
+    files: [audit.py]

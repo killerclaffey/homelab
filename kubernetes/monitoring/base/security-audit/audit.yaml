@@ -1,0 +1,153 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata: {name: security-audit, namespace: monitoring}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata: {name: homelab-security-inventory}
+rules:
+  - apiGroups: [apps]
+    resources: [deployments, daemonsets, statefulsets]
+    verbs: [list]
+  - apiGroups: [batch]
+    resources: [cronjobs]
+    verbs: [list]
+  - apiGroups: [""]
+    resources: [serviceaccounts]
+    verbs: [list]
+  - apiGroups: [rbac.authorization.k8s.io]
+    resources: [roles, clusterroles, rolebindings, clusterrolebindings]
+    verbs: [list]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata: {name: homelab-security-inventory}
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: ClusterRole, name: homelab-security-inventory}
+subjects:
+  - {kind: ServiceAccount, namespace: monitoring, name: security-audit}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata: {name: security-audit, namespace: argocd}
+rules:
+  - apiGroups: [argoproj.io]
+    resources: [applications]
+    verbs: [list]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata: {name: security-audit, namespace: argocd}
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: Role, name: security-audit}
+subjects:
+  - {kind: ServiceAccount, namespace: monitoring, name: security-audit}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata: {name: security-audit, namespace: velero}
+rules:
+  - apiGroups: [velero.io]
+    resources: [restores]
+    verbs: [list]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata: {name: security-audit, namespace: velero}
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: Role, name: security-audit}
+subjects:
+  - {kind: ServiceAccount, namespace: monitoring, name: security-audit}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: security-audit, namespace: monitoring}
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: security-audit}
+  template:
+    metadata:
+      labels: {app: security-audit}
+    spec:
+      serviceAccountName: security-audit
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile: {type: RuntimeDefault}
+      containers:
+        - name: audit
+          image: registry.access.redhat.com/ubi9/python-312-minimal@sha256:fab851daa6db1c0738838023d517d1bdc74f3e80976f757d0f100b3e07297264
+          command: [python3, -B, /src/audit.py, --serve]
+          resources:
+            requests: {cpu: 25m, memory: 96Mi}
+            limits: {memory: 384Mi}
+          ports:
+            - {name: metrics, containerPort: 9095}
+          readinessProbe:
+            httpGet: {path: /metrics, port: metrics}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: [ALL]}
+          volumeMounts:
+            - {name: code, mountPath: /src, readOnly: true}
+            - {name: central, mountPath: /etc/central, readOnly: true}
+      volumes:
+        - name: code
+          configMap: {name: security-audit-code}
+        - name: central
+          projected:
+            sources:
+              - configMap: {name: security-audit-ca}
+              - secret: {name: security-audit-central}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: security-audit
+  namespace: monitoring
+  labels: {app: security-audit}
+spec:
+  selector: {app: security-audit}
+  ports:
+    - {port: 9095, targetPort: metrics, name: metrics}
+---
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata: {name: security-audit, namespace: monitoring}
+spec:
+  selector:
+    matchLabels: {app: security-audit}
+  endpoints:
+    - {port: metrics, interval: 60s}
+---
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: security-audit
+  namespace: monitoring
+  labels: {release: prometheus-stack}
+spec:
+  groups:
+    - name: homelab.security
+      rules:
+        - alert: GitOpsOwnerMissing
+          expr: homelab_inventory_candidates{reason="missing_application"} > 0
+          for: 10m
+          labels: {severity: warning}
+          annotations:
+            summary: A resource references a missing Argo CD application
+            description: Review the security-audit deployment logs in monitoring before considering removal.
+        - alert: SecurityInventoryStale
+          expr: |
+            absent(homelab_audit_success_seconds{task="central"})
+            or absent(homelab_audit_success_seconds{task="inventory"})
+            or time() - homelab_audit_success_seconds{task="central"} > 3600
+            or time() - homelab_audit_success_seconds{task="inventory"} > 93600
+          for: 15m
+          labels: {severity: warning}
+          annotations:
+            summary: Security inventory or Central metrics have stopped updating
+        - alert: PaperlessRestoreTestOverdue
+          expr: time() - homelab_last_paperless_restore_seconds > 3024000 or absent(homelab_last_paperless_restore_seconds)
+          for: 15m
+          labels: {severity: warning}
+          annotations:
+            summary: No completed isolated Paperless restore in 35 days

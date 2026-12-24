@@ -54,3 +54,4 @@ resources:
   - service-prometheus-stack-prometheus-node-exporter-yaml
   - servicemonitor-cert-manager.yaml
   - velero-daily.yaml
+  - security-audit
