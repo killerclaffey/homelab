@@ -9,6 +9,13 @@ metadata:
   labels:
     app.kubernetes.io/instance: gitlab-system
 spec:
+  plugins:
+    - name: barman-cloud.cloudnative-pg.io
+      enabled: true
+      isWALArchiver: true
+      parameters:
+        barmanObjectName: gitlab-rails-minio-store
+        serverName: gitlab-rails-pg17
   enablePDB: false
   imageName: "ghcr.io/cloudnative-pg/postgresql:17-system-trixie@sha256:6b8f23131e02fb4f2765fd1c7f9bca1c09a0b8b5aa90d69a3c5e8e5c60fa3d76"
   instances: 1

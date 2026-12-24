@@ -5,6 +5,7 @@ resources:
   - external-secret-cnpg-minio.yaml
   - objectstore-gitlab-rails-backups.yaml
   - cluster-postgres.yaml
+  - scheduledbackup-gitlab-rails-db.yaml
   - valkey.yaml
   - configmap-gitlab-minio-config-cm-yaml
   - deployment-gitlab-minio-yaml
