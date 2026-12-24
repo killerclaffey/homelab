@@ -24,8 +24,6 @@ spec:
         resources:
           requests: {cpu: 50m, memory: 256Mi}
           limits: {memory: 768Mi}
-        preEntrypointScript: |
-          sed -i 's/\[\[runners\]\]/\[\[runners\]\]\n  environment = \["HOME=\/tmp"\]/' /home/gitlab-runner/.gitlab-runner/config.toml
         envVars:
           - name: HOME
             value: /home/gitlab-runner
