@@ -16,7 +16,7 @@ spec:
   source:
     chart: gitlab-runner
     repoURL: https://charts.gitlab.io
-    targetRevision: 0.73.1
+    targetRevision: 0.95.3
     helm:
       values: |
         gitlabUrl: https://gitlab.apps.okd.claffey.cloud/
