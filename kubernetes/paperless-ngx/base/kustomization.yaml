@@ -5,6 +5,7 @@ resources:
   - external-secret-cnpg-minio.yaml
   - objectstore-paperless-backups.yaml
   - cluster-postgres.yaml
+  - scheduledbackup-paperless-db.yaml
   - configmap.yaml
   - external-secret.yaml
   - pvc-data.yaml
