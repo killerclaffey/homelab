@@ -4,6 +4,7 @@ resources:
   - audit.yaml
   - dashboard.yaml
 configMapGenerator:
-  - name: security-audit-code
+  - files:
+      - audit.py
+    name: security-audit-code
     namespace: monitoring
-    files: [audit.py]

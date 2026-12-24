@@ -1,0 +1,52 @@
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicy
+metadata:
+  name: bikely-dev-workloads
+spec:
+  failurePolicy: Fail
+  matchConstraints:
+    namespaceSelector:
+      matchLabels:
+        kubernetes.io/metadata.name: bikely-dev
+    resourceRules:
+      - apiGroups: [apps]
+        apiVersions: [v1]
+        operations: [CREATE, UPDATE]
+        resources: [deployments]
+  variables:
+    - name: pod
+      expression: object.spec.template.spec
+    - name: containers
+      expression: "variables.pod.containers + (has(variables.pod.initContainers) ? variables.pod.initContainers : [])"
+  validations:
+    - expression: has(variables.pod.automountServiceAccountToken) && !variables.pod.automountServiceAccountToken
+      message: Bikely dev deployments must disable automatic service account token mounts.
+    - expression: >-
+        variables.containers.all(c,
+          has(c.securityContext) &&
+          (!has(c.securityContext.privileged) || !c.securityContext.privileged) &&
+          has(c.securityContext.allowPrivilegeEscalation) && !c.securityContext.allowPrivilegeEscalation)
+      message: Disable privilege escalation and privileged execution on every container.
+    - expression: >-
+        variables.containers.all(c,
+          has(c.resources) && has(c.resources.requests) && 'cpu' in c.resources.requests &&
+          quantity(c.resources.requests['cpu']).isGreaterThan(quantity('0')) &&
+          has(c.resources.limits) && 'memory' in c.resources.limits &&
+          quantity(c.resources.limits['memory']).isGreaterThan(quantity('0')))
+      message: Provide a positive CPU request and memory limit for every container.
+    - expression: >-
+        variables.containers.all(c, c.image.matches('@sha256:[0-9a-f]{64}$') ||
+          (c.image.matches(':[^/:@]+$') && !c.image.endsWith(':latest')))
+      message: Specify a version tag or image digest instead of floating latest.
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicyBinding
+metadata:
+  name: bikely-dev-workloads
+spec:
+  policyName: bikely-dev-workloads
+  validationActions: [Warn, Audit]
+  matchResources:
+    namespaceSelector:
+      matchLabels:
+        kubernetes.io/metadata.name: bikely-dev

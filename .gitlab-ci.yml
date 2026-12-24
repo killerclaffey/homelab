@@ -1,5 +1,6 @@
 stages:
   - test
+  - report
 
 # Sets $BASE, the commit to diff HEAD against:
 # - MR pipelines:   the MR diff base (merge-base with the target branch)
@@ -45,6 +46,10 @@ gitops-ci:
   before_script:
     - *diff-base
   script:
+    - |
+      git diff --unified=0 "$BASE" HEAD -- kubernetes/ |
+        sed -nE 's/^\+[[:space:]]*(- )?(image|imageName):[[:space:]]*["\x27]?([[:alnum:]_./:@-]+).*/\3/p' |
+        sort -u > image-refs.txt
     # Without an explicit --target-branch the tool diffs against origin/main,
     # which on a push to main is HEAD itself -> "files to validate: 0".
     # In MRs, --url/--pr provide the context --comment needs to post results
@@ -61,3 +66,24 @@ gitops-ci:
   rules:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+
+  artifacts:
+    paths: [image-refs.txt]
+    expire_in: 1 day
+
+stackrox-report:
+  stage: report
+  image:
+    name: registry.access.redhat.com/ubi9/python-312-minimal@sha256:fab851daa6db1c0738838023d517d1bdc74f3e80976f757d0f100b3e07297264
+    entrypoint: [""]
+  needs: [gitops-ci]
+  timeout: 15m
+  allow_failure: true
+  rules:
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $CI_COMMIT_REF_PROTECTED == "true" && $CI_SERVER_HOST == "gitlab.apps.okd.claffey.cloud"'
+  script:
+    - python3 scripts/stackrox-report.py
+  artifacts:
+    when: always
+    paths: [stackrox-report.json]
+    expire_in: 14 days

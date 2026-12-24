@@ -3,6 +3,8 @@ kind: SecurityPolicy
 metadata:
   name: ly-ci-unexpected-access
   namespace: stackrox
+  annotations:
+    argocd.argoproj.io/sync-options: SkipDryRunOnMissingResource=true
 spec:
   policyName: Ly CI jobs - non-runner exec or attach
   description: Detect interactive access to CI jobs by anyone except the expected runner.

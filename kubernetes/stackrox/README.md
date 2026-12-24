@@ -1,10 +1,10 @@
 # StackRox runtime policy operations
 
-Central manages the two built-in pod access policies and their companion policy through its policy API. ArgoCD deploys Central but does not reconcile these three policy records. Keep the following settings together when restoring or upgrading Central.
+Central manages the built-in exclusions. ArgoCD reconciles the companion policy through base/ly-ci-policy.yaml. The previous imperative copy is disabled for rollback. Keep the following settings together when restoring or upgrading Central.
 
 ## GitLab Runner in ly-ci-jobs
 
-1. Enable the High severity runtime policy `Ly CI jobs: unexpected pod exec or attach` on `homelab-cluster`, namespace `ly-ci-jobs`. Use one section matching either Kubernetes Resource `PODS_EXEC` or `PODS_ATTACH` and a negated Kubernetes User Name equal to `system:serviceaccount:ly-ci-manager:ly-runner`. Use alerting only.
+1. Enable the High severity runtime policy `Ly CI jobs - non-runner exec or attach` on `homelab-cluster`, namespace `ly-ci-jobs`. Use one section matching either Kubernetes Resource `PODS_EXEC` or `PODS_ATTACH` and a negated Kubernetes User Name equal to `system:serviceaccount:ly-ci-manager:ly-runner`. Use alerting only.
 2. Verify that a non-runner exec into a disposable job produces an alert under the companion policy.
 3. In both `Kubernetes Actions: Exec into Pod` and `Kubernetes Actions: Attach to Pod`, exclude only deployments in that same cluster and namespace whose names match the following expression.
 

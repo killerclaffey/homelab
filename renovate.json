@@ -10,32 +10,34 @@
   "assignees": ["rclaffey"],
   "reviewers": ["rclaffey"],
   "kubernetes": {
-    "fileMatch": ["kubernetes/.+(\\.yaml|\\.yml|-yaml|-yml)$"]
+    "managerFilePatterns": ["/kubernetes\\/.+(\\.yaml|\\.yml|-yaml|-yml)$/"]
   },
   "customManagers": [
     {
       "customType": "regex",
       "description": "Track CloudNativePG Cluster imageName fields (PostgreSQL & VectorChord)",
-      "fileMatch": ["kubernetes/.+(\\.yaml|\\.yml|-yaml|-yml)$"],
       "matchStrings": [
         "imageName:\\s*[\"']?(?<depName>[^:@\"'\\s]+):(?<currentValue>[^@\"'\\s]+)(?:@(?<currentDigest>sha256:[a-f0-9]+))?[\"']?"
       ],
-      "datasourceTemplate": "docker"
+      "datasourceTemplate": "docker",
+      "managerFilePatterns": ["/kubernetes\\/.+(\\.yaml|\\.yml|-yaml|-yml)$/"]
     },
     {
       "customType": "regex",
       "description": "Track prometheus-config-reloader CLI flag in prometheus-operator deployment",
-      "fileMatch": ["kubernetes/monitoring/.+(\\.yaml|\\.yml|-yaml|-yml)$"],
       "matchStrings": [
         "--prometheus-config-reloader=(?<depName>[^:@\\s]+):(?<currentValue>[^@\\s]+)(?:@(?<currentDigest>sha256:[a-f0-9]+))?"
       ],
-      "datasourceTemplate": "docker"
+      "datasourceTemplate": "docker",
+      "managerFilePatterns": [
+        "/kubernetes\\/monitoring\\/.+(\\.yaml|\\.yml|-yaml|-yml)$/"
+      ]
     }
   ],
   "docker-compose": {
-    "fileMatch": [
-      "(^|/)[^/]*compose[^/]*\\.yaml$",
-      "(^|/)[^/]*compose[^/]*\\.yml$"
+    "managerFilePatterns": [
+      "/(^|\\/)[^\\/]*compose[^\\/]*\\.yaml$/",
+      "/(^|\\/)[^\\/]*compose[^\\/]*\\.yml$/"
     ]
   },
   "packageRules": [
@@ -53,7 +55,12 @@
     },
     {
       "description": "Pin digests for all container images",
-      "matchManagers": ["kubernetes", "docker-compose", "dockerfile", "custom.regex"],
+      "matchManagers": [
+        "kubernetes",
+        "docker-compose",
+        "dockerfile",
+        "custom.regex"
+      ],
       "pinDigests": true
     },
     {
@@ -68,24 +75,72 @@
     },
     {
       "description": "OKD/OpenShift system images - skip",
-      "matchPackagePatterns": ["quay.io/okd/.*", "quay.io/openshift.*"],
-      "enabled": false
+      "enabled": false,
+      "matchPackageNames": ["/quay.io\\/okd\\/.*/", "/quay.io\\/openshift.*/"]
     },
     {
       "description": "Internal OpenShift registry - CI-built images with no upstream to track; lookups fail on the service-CA cert",
-      "matchPackagePatterns": [
-        "^image-registry\\.openshift-image-registry\\.svc:5000/"
-      ],
-      "enabled": false
+      "enabled": false,
+      "matchPackageNames": [
+        "/^image-registry\\.openshift-image-registry\\.svc:5000\\//"
+      ]
     },
     {
       "description": "Rook/Ceph - manual only",
-      "matchPackagePatterns": ["quay.io/ceph/.*", "docker.io/rook/.*"],
-      "enabled": false
+      "enabled": false,
+      "matchPackageNames": ["/quay.io\\/ceph\\/.*/", "/docker.io\\/rook\\/.*/"]
+    },
+    {
+      "description": "Prioritize patch updates to exposed services separately",
+      "matchPackageNames": [
+        "ghcr.io/mailu/**",
+        "ghcr.io/immich-app/**",
+        "docker.io/homeassistant/home-assistant",
+        "docker.io/louislam/uptime-kuma"
+      ],
+      "matchUpdateTypes": ["patch"],
+      "groupName": "exposed service patches",
+      "prPriority": 20,
+      "automerge": false
+    },
+    {
+      "description": "Allow only tested Homepage patches to merge after a three-day soak",
+      "matchPackageNames": ["ghcr.io/gethomepage/homepage"],
+      "matchFileNames": ["kubernetes/homepage/**", "kubernetes/jampage/**"],
+      "matchUpdateTypes": ["patch"],
+      "groupName": "homepage patches",
+      "minimumReleaseAge": "3 days",
+      "automerge": true,
+      "platformAutomerge": false,
+      "ignoreTests": false,
+      "automergeType": "pr"
+    },
+    {
+      "description": "Require review for infrastructure, databases and major releases",
+      "matchFileNames": [
+        "kubernetes/*csi*/**",
+        "kubernetes/thunderbolt-storage/**",
+        "kubernetes/argocd/**",
+        "kubernetes/velero/**",
+        "**/*postgres*",
+        "**/*mariadb*"
+      ],
+      "automerge": false
+    },
+    {
+      "description": "Major updates always require review",
+      "matchUpdateTypes": ["major"],
+      "automerge": false
     }
   ],
   "hostRules": [],
   "git-submodules": {
     "enabled": false
+  },
+  "vulnerabilityAlerts": {
+    "enabled": true,
+    "schedule": ["at any time"],
+    "addLabels": ["security"],
+    "automerge": false
   }
 }

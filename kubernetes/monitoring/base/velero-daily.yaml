@@ -3,7 +3,7 @@ kind: ServiceMonitor
 metadata:
   name: velero-daily
   namespace: monitoring
-  labels: {release: prometheus-stack}
+  labels: { release: prometheus-stack }
 spec:
   namespaceSelector:
     matchNames: [velero]
@@ -20,7 +20,7 @@ kind: PrometheusRule
 metadata:
   name: velero-daily
   namespace: monitoring
-  labels: {release: prometheus-stack}
+  labels: { release: prometheus-stack }
 spec:
   groups:
     - name: velero.daily
@@ -32,7 +32,7 @@ spec:
             or increase(velero_backup_failure_total{schedule="daily-app-backup"}[1h]) > 0
             or increase(velero_backup_validation_failure_total{schedule="daily-app-backup"}[1h]) > 0
           for: 2m
-          labels: {severity: critical}
+          labels: { severity: critical }
           annotations:
             summary: Daily application backup failed or was incomplete
             description: Check Velero backup logs and the Paperless data and media PodVolumeBackups.
@@ -41,7 +41,7 @@ spec:
             time() - velero_backup_last_successful_timestamp{schedule="daily-app-backup"} > 93600
             or absent(velero_backup_last_successful_timestamp{schedule="daily-app-backup"})
           for: 10m
-          labels: {severity: critical}
+          labels: { severity: critical }
           annotations:
             summary: No confirmed daily backup in the last 26 hours
             description: Check the schedule, object storage, node agents and Velero metric collection.
