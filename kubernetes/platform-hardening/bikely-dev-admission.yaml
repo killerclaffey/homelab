@@ -45,7 +45,7 @@ metadata:
   name: bikely-dev-workloads
 spec:
   policyName: bikely-dev-workloads
-  validationActions: [Warn, Audit]
+  validationActions: [Deny, Audit]
   matchResources:
     namespaceSelector:
       matchLabels:
