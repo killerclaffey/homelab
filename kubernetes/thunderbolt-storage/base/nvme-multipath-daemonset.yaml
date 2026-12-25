@@ -134,7 +134,7 @@ spec:
         - operator: Exists
       containers:
         - name: nvme-multipath-sync
-          image: docker.io/bfenski/tns-csi:v0.24.1@sha256:4ce96d24b084f60ed29a3cfb77394453e070988758f6473e81607357742645c2
+          image: docker.io/bfenski/tns-csi:v0.24.2@sha256:b7533871db8010e2c650bb0b1b6288e18495428e2b841e656c611cf43d5a0650
           imagePullPolicy: IfNotPresent
           command: ["/bin/sh", "/scripts/sync-multipath.sh"]
           env:
