@@ -1,6 +1,7 @@
 configuration:
   backupStorageLocation:
     - name: default
+      default: false
       provider: aws
       bucket: velero-backups
       credential:
@@ -12,7 +13,7 @@ configuration:
         s3Url: http://gitlab-minio-svc.gitlab-system.svc.cluster.local:9000
     - name: nas
       provider: aws
-      default: false
+      default: true
       bucket: velero-backups
       prefix: okd
       credential:

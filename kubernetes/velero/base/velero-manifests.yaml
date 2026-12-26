@@ -310,6 +310,8 @@ metadata:
     helm.sh/chart: velero-12.1.0
 spec:
   provider: aws
+  # Retain the original location for restores until its backups expire.
+  default: false
   credential:
     name: velero-credentials
     key: cloud

@@ -4,6 +4,7 @@ metadata:
   name: velero-nas-credentials
   namespace: velero
   annotations:
+    argocd.argoproj.io/sync-options: SkipDryRunOnMissingResource=true
     argocd.argoproj.io/sync-wave: "-1"
 spec:
   refreshInterval: 1h
@@ -35,10 +36,12 @@ apiVersion: velero.io/v1
 kind: BackupStorageLocation
 metadata:
   name: nas
+  annotations:
+    argocd.argoproj.io/sync-options: SkipDryRunOnMissingResource=true
   namespace: velero
 spec:
   provider: aws
-  default: false
+  default: true
   credential:
     name: velero-nas-credentials
     key: cloud
