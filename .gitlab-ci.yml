@@ -90,7 +90,7 @@ stackrox-report:
   image:
     name: registry.access.redhat.com/ubi9/python-312-minimal@sha256:fab851daa6db1c0738838023d517d1bdc74f3e80976f757d0f100b3e07297264
     entrypoint: [""]
-  needs: [gitops-ci, render-images]
+  needs: [render-images]
   timeout: 15m
   variables:
     RUNNER_SCRIPT_TIMEOUT: 13m
