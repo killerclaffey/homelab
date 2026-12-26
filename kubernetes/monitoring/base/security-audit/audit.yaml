@@ -150,10 +150,24 @@ spec:
           annotations:
             summary: A resource references a missing Argo CD application
             description: Review the security-audit deployment logs in monitoring before considering removal.
+        - alert: StackRoxImageIntegrationUnhealthy
+          expr: homelab_unhealthy_image_integrations > 0
+          for: 15m
+          labels: { severity: warning }
+          annotations:
+            summary: Check unhealthy registry or scanner integrations in StackRox Central
+        - alert: StackRoxImageScansStale
+          expr: homelab_scan_images{state=~"stale|missing"} > 0
+          for: 1h
+          labels: { severity: warning }
+          annotations:
+            summary: '{{ $value }} deployed images have {{ $labels.state }} scans (24h freshness window)'
         - alert: SecurityInventoryStale
           expr: |
             absent(homelab_audit_success_seconds{task="central"})
             or absent(homelab_audit_success_seconds{task="inventory"})
+            or absent(homelab_audit_success_seconds{task="scans"})
+            or time() - homelab_audit_success_seconds{task="scans"} > 3600
             or time() - homelab_audit_success_seconds{task="central"} > 3600
             or time() - homelab_audit_success_seconds{task="inventory"} > 93600
           for: 15m

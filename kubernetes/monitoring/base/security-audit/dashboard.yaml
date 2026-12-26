@@ -445,6 +445,53 @@ data:
               "range": true
             }
           ]
+        },
+        {
+          "title": "Deployed image scan coverage and fixable CVEs",
+          "description": "Fresh scans have components and are at most 24 hours old. Counts use Central deployed images and distinct policy CVEs.",
+          "id": 11,
+          "type": "timeseries",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "gridPos": {
+            "x": 0,
+            "y": 27,
+            "w": 24,
+            "h": 8
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "short",
+              "decimals": 0
+            },
+            "overrides": []
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "max by (state) (homelab_scan_images)",
+              "legendFormat": "Images {{state}}",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "instant": false,
+              "range": true
+            },
+            {
+              "refId": "B",
+              "expr": "max by (severity) (homelab_fixable_cves)",
+              "legendFormat": "CVEs {{severity}}",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "instant": false,
+              "range": true
+            }
+          ]
         }
       ]
     }

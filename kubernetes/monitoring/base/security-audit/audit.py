@@ -16,7 +16,7 @@ import urllib.request
 SA = pathlib.Path('/var/run/secrets/kubernetes.io/serviceaccount')
 ROX = pathlib.Path('/etc/central')
 metrics = {}
-RUN = {'inventory': 86400, 'central': 900, 'restore': 600}
+RUN = {'inventory': 86400, 'central': 900, 'restore': 600, 'scans': 900}
 
 
 def fetch(url, ca, token):
@@ -126,6 +126,41 @@ def central():
     return result
 
 
+def scan_metrics(images, integrations, now):
+    if not images or not integrations:
+        raise ValueError('Empty Central inventory')
+    counts = collections.Counter()
+    for image in images:
+        stamp = image['scanTime']
+        if not stamp or not image['imageComponentCount']:
+            counts['missing'] += 1
+        elif now - datetime.datetime.fromisoformat(stamp).timestamp() > 86400:
+            counts['stale'] += 1
+        else:
+            counts['fresh'] += 1
+    result = {f'homelab_scan_images{{state="{key}"}}': counts[key]
+              for key in ('fresh', 'missing', 'stale')}
+    result['homelab_unhealthy_image_integrations'] = sum(
+        item['status'] == 'UNHEALTHY' for item in integrations)
+    return result
+
+
+def scans():
+    base = 'https://central.stackrox.svc'
+    integrations = fetch(base + '/v1/integrationhealth/imageintegrations',
+                         ROX/'ca.crt', ROX/'token')['integrationHealth']
+    query = '{ images(query: "Cluster:homelab-cluster") { scanTime imageComponentCount } }'
+    req = urllib.request.Request(base + '/api/graphql', data=json.dumps({'query': query}).encode(),
+                                 headers={'Content-Type': 'application/json',
+                                          'Authorization': 'Bearer ' + (ROX/'token').read_text().strip()})
+    with urllib.request.urlopen(req, context=ssl.create_default_context(cafile=str(ROX/'ca.crt')),
+                                timeout=45) as response:
+        payload = json.load(response)
+    if payload.get('errors'):
+        raise RuntimeError('Central image query failed')
+    return scan_metrics(payload['data']['images'], integrations, time.time())
+
+
 def restore():
     rows = objects('/apis/velero.io/v1/namespaces/velero/restores')
     checks = [r for r in rows if r['metadata']['name'].startswith('paperless-check-') and
@@ -168,7 +203,7 @@ if __name__=='__main__':
     parser.add_argument('--serve',action='store_true')
     parser.add_argument('--once',action='store_true')
     if parser.parse_args().serve:
-        for fn in (inventory,central,restore):
+        for fn in (inventory,central,restore,scans):
             threading.Thread(target=refresh,args=(fn,),daemon=True).start()
         http.server.HTTPServer(('',9095),Handler).serve_forever()
     else:
