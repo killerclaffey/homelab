@@ -11,7 +11,7 @@ resources:
   - mariadb-service.yaml
   - mariadb-statefulset.yaml
 configMapGenerator:
-  - name: uptime-kuma-seeder
-    namespace: uptime-kuma
-    files:
+  - files:
       - seed-monitors.cjs
+    name: uptime-kuma-seeder
+    namespace: uptime-kuma
