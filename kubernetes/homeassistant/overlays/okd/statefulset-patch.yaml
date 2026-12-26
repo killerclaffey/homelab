@@ -8,7 +8,7 @@ spec:
     spec:
       initContainers:
         - name: init-run-mounts
-          image: docker.io/library/busybox:1.38@sha256:2d0d9169fc0a3269ef05f24de738404f8dea709fa115a63d6c24190d6a452082
+          image: docker.io/library/alpine:3.25.1@sha256:deacde40308b959536d03736c06b3d40e090189155a25fe244ec5c606cf9dc2e
           command:
             - sh
             - -c
