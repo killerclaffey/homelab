@@ -5,6 +5,7 @@ metadata:
   name: homeassistant
   namespace: homeassistant
   labels:
+    backup.claffey.cloud/method: filesystem
     app.kubernetes.io/instance: homeassistant
 spec:
   accessModes:

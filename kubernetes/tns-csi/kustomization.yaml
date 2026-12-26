@@ -3,3 +3,4 @@ kind: Kustomization
 namespace: tns-csi
 resources:
   - secret.yaml
+  - detached-snapshot.yaml

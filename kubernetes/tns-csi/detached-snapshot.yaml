@@ -1,0 +1,10 @@
+# Opt in explicitly. This makes a full copy on the source pool.
+# TrueNAS 28 rejects user property updates on regular snapshots.
+apiVersion: snapshot.storage.k8s.io/v1
+kind: VolumeSnapshotClass
+metadata:
+  name: tns-detached
+driver: tns.csi.io
+deletionPolicy: Delete
+parameters:
+  detachedSnapshots: "true"
