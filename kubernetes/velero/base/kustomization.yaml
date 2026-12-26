@@ -6,5 +6,6 @@ resources:
   - nas-backup-storage.yaml
   - data-mover.yaml
   - node-agent.yaml
+  - restore-network.yaml
   - volume-policy.yaml
   - schedule-daily.yaml

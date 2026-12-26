@@ -195,6 +195,7 @@ spec:
             - --uploader-type=kopia
             ### Global Flags
             - --repo-maintenance-job-configmap=velero-repo-maintenance
+            - --default-resource-modifier-configmap=restore-network
           livenessProbe:
             failureThreshold: 5
             httpGet:

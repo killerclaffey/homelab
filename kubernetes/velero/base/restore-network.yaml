@@ -1,0 +1,22 @@
+# Restored pods need fresh allocations, including when restored to a new namespace.
+# A Restore with its own resourceModifier must include this rule explicitly.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: restore-network
+  namespace: velero
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
+data:
+  resource-modifiers.yaml: |
+    version: v1
+    resourceModifierRules:
+      - conditions:
+          groupResource: pods
+        mergePatches:
+          - patchData: |
+              metadata:
+                annotations:
+                  k8s.ovn.org/pod-networks: null
+                  k8s.v1.cni.cncf.io/network-status: null
+                  k8s.v1.cni.cncf.io/networks-status: null
