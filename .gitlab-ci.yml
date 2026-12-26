@@ -46,10 +46,6 @@ gitops-ci:
   before_script:
     - *diff-base
   script:
-    - |
-      git diff --unified=0 "$BASE" HEAD -- kubernetes/ |
-        sed -nE 's/^\+[[:space:]]*(- )?(image|imageName):[[:space:]]*["\x27]?([[:alnum:]_./:@-]+).*/\3/p' |
-        sort -u > image-refs.txt
     # Without an explicit --target-branch the tool diffs against origin/main,
     # which on a push to main is HEAD itself -> "files to validate: 0".
     # In MRs, --url/--pr provide the context --comment needs to post results
@@ -67,8 +63,26 @@ gitops-ci:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
 
+render-images:
+  stage: test
+  image:
+    name: registry.apps.okd.claffey.cloud/rclaffey/homelab/k8s-gitops-ci:latest
+    entrypoint: [""]
+  variables:
+    GIT_DEPTH: 0
+  allow_failure: true
+  rules: &protected-report
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $CI_COMMIT_REF_PROTECTED == "true" && $CI_SERVER_HOST == "gitlab.apps.okd.claffey.cloud"'
+  before_script:
+    - *diff-base
+  script:
+    - unset ROX_API_TOKEN ROX_CA_PEM
+    - touch image-refs.txt
+    - echo '["Render setup or execution failed"]' > render-errors.json
+    - bash scripts/render-images.sh "$BASE"
   artifacts:
-    paths: [image-refs.txt]
+    when: always
+    paths: [image-refs.txt, render-errors.json]
     expire_in: 1 day
 
 stackrox-report:
@@ -76,11 +90,12 @@ stackrox-report:
   image:
     name: registry.access.redhat.com/ubi9/python-312-minimal@sha256:fab851daa6db1c0738838023d517d1bdc74f3e80976f757d0f100b3e07297264
     entrypoint: [""]
-  needs: [gitops-ci]
+  needs: [gitops-ci, render-images]
   timeout: 15m
+  variables:
+    RUNNER_SCRIPT_TIMEOUT: 13m
   allow_failure: true
-  rules:
-    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $CI_COMMIT_REF_PROTECTED == "true" && $CI_SERVER_HOST == "gitlab.apps.okd.claffey.cloud"'
+  rules: *protected-report
   script:
     - python3 scripts/stackrox-report.py
   artifacts:
