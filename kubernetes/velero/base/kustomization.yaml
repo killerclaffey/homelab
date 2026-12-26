@@ -4,5 +4,6 @@ resources:
   - namespace.yaml
   - velero-manifests.yaml
   - nas-backup-storage.yaml
+  - data-mover.yaml
   - node-agent.yaml
   - schedule-daily.yaml

@@ -31,7 +31,8 @@ spec:
         - name: node-agent
           image: docker.io/velero/velero:v1.19.0@sha256:da94e0de154f837db0ada37ea0c168428943dab2c872efc10481189925de395f
           command: ["/velero"]
-          args: ["node-agent", "server"]
+          args:
+            ["node-agent", "server", "--node-agent-configmap=velero-data-mover"]
           securityContext:
             privileged: false
             allowPrivilegeEscalation: false

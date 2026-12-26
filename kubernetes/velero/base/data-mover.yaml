@@ -1,0 +1,67 @@
+# Velero 1.19 creates separate pods for filesystem transfers. The node-agent
+# SELinux context is not inherited. Only the existing Velero controller needs
+# to select this SCC. No new SCC grants or privileged containers are needed.
+apiVersion: security.openshift.io/v1
+kind: SecurityContextConstraints
+metadata:
+  name: velero-data-mover
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
+priority: 0
+allowHostDirVolumePlugin: true
+allowHostIPC: false
+allowHostNetwork: false
+allowHostPID: false
+allowHostPorts: false
+allowPrivilegeEscalation: false
+allowPrivilegedContainer: false
+readOnlyRootFilesystem: false
+runAsUser:
+  type: MustRunAs
+  uid: 0
+seLinuxContext:
+  type: MustRunAs
+  seLinuxOptions:
+    type: spc_t
+    level: s0
+fsGroup:
+  type: RunAsAny
+supplementalGroups:
+  type: RunAsAny
+seccompProfiles:
+  - runtime/default
+# Preserve DAC_OVERRIDE for private files and ownership operations for restores.
+requiredDropCapabilities:
+  - AUDIT_WRITE
+  - KILL
+  - MKNOD
+  - NET_BIND_SERVICE
+  - NET_RAW
+  - SETFCAP
+  - SETGID
+  - SETPCAP
+  - SETUID
+  - SYS_CHROOT
+volumes:
+  - configMap
+  - downwardAPI
+  - emptyDir
+  - hostPath
+  - persistentVolumeClaim
+  - projected
+  - secret
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: velero-data-mover
+  namespace: velero
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
+data:
+  config.json: |
+    {
+      "podAnnotations": {
+        "openshift.io/required-scc": "velero-data-mover"
+      }
+    }
