@@ -1,0 +1,17 @@
+apiVersion: postgresql.cnpg.io/v1
+kind: Database
+metadata:
+  name: ly-os-db
+  namespace: bikely
+  annotations:
+    argocd.argoproj.io/sync-wave: "2"
+  labels:
+    app.kubernetes.io/instance: bikely
+    app.kubernetes.io/name: ly-os-db
+    environment: production
+spec:
+  name: ly_os_db
+  owner: fitness_user
+  cluster:
+    name: bikely-db
+  databaseReclaimPolicy: retain

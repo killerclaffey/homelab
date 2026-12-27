@@ -14,6 +14,10 @@ resources:
   - deployment-bikely-frontend-yaml
   - deployment-bikely-tileserver-yaml
   - deployment-bikely-upload-service-yaml
+  - database-ly-os-db.yaml
+  - deployment-ly-os-service.yaml
+  - service-ly-os-service.yaml
+  - route-bikely-ly-os-api.yaml
   - namespace.yaml
   - pvc-bikely-tiles-pvc-yaml
   - route-bikely-backend-yaml

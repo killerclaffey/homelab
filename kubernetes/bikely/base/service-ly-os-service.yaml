@@ -1,0 +1,30 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: ly-os-service
+  namespace: bikely
+  labels:
+    app: ly-os-service
+    app.kubernetes.io/managed-by: kustomize
+    app.kubernetes.io/name: bikely
+    app.kubernetes.io/part-of: ly-platform
+    deployment: okd
+    environment: production
+spec:
+  internalTrafficPolicy: Cluster
+  ipFamilies:
+  - IPv4
+  ipFamilyPolicy: SingleStack
+  ports:
+  - name: http
+    port: 4107
+    protocol: TCP
+    targetPort: http
+  selector:
+    app: ly-os-service
+    app.kubernetes.io/managed-by: kustomize
+    app.kubernetes.io/name: bikely
+    deployment: okd
+    environment: production
+  sessionAffinity: None
+  type: ClusterIP
