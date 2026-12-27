@@ -3,24 +3,6 @@
 apiVersion: operators.coreos.com/v1alpha1
 kind: Subscription
 metadata:
-  name: cert-manager
-  namespace: okd-cert-manager
-  annotations:
-    argocd.argoproj.io/sync-options: Prune=false,Delete=false,ServerSideApply=true,DisableClientSideApplyMigration=true
-spec:
-  channel: stable
-  installPlanApproval: Automatic
-  name: cert-manager
-  source: community-operators
-  sourceNamespace: openshift-marketplace
-  config:
-    resources:
-      requests: {cpu: 25m, memory: 192Mi}
-      limits: {memory: 512Mi}
----
-apiVersion: operators.coreos.com/v1alpha1
-kind: Subscription
-metadata:
   name: project-quay
   namespace: quay
   annotations:
