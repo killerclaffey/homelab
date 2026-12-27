@@ -15,9 +15,9 @@ spec:
       isWALArchiver: true
       parameters:
         barmanObjectName: gitlab-rails-minio-store
-        serverName: gitlab-rails-pg17
+        serverName: gitlab-rails-pg18
   enablePDB: false
-  imageName: "ghcr.io/cloudnative-pg/postgresql:17-system-trixie@sha256:9031753b7f53a7a5196ad877cf1f11daf13139a64e49244264c8ba032afede3c"
+  imageName: "ghcr.io/cloudnative-pg/postgresql:18.7-system-trixie@sha256:c3c5892ccc22ed7767e3ba27dedfe6befe460d4b2a8aaa4b0371c1041b2dc701"
   instances: 1
   imagePullPolicy: IfNotPresent
   logLevel: info
