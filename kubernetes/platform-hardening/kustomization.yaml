@@ -8,7 +8,7 @@ resources:
   - bikely-dev-admission.yaml
   - ocm-registry.yaml
   - ocm-operators.yaml
-  - https://github.com/kubevirt/containerized-data-importer/releases/download/v1.66.1/cdi-operator.yaml
+  - https://github.com/kubevirt/containerized-data-importer/releases/download/v1.67.0/cdi-operator.yaml
 patches:
   - target:
       kind: Deployment
