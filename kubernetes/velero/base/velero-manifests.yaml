@@ -295,35 +295,6 @@ spec:
         - name: scratch
           emptyDir: {}
 ---
-# Source: velero/templates/backupstoragelocation.yaml
-apiVersion: velero.io/v1
-kind: BackupStorageLocation
-metadata:
-  name: default
-  namespace: velero
-  annotations:
-    argocd.argoproj.io/sync-options: SkipDryRunOnMissingResource=true
-  labels:
-    app.kubernetes.io/name: velero
-    app.kubernetes.io/instance: velero
-    app.kubernetes.io/managed-by: Helm
-    app.kubernetes.io/version: 1.18.1
-    helm.sh/chart: velero-12.1.0
-spec:
-  provider: aws
-  # Retain the original location for restores until its backups expire.
-  default: false
-  credential:
-    name: velero-credentials
-    key: cloud
-  accessMode: ReadWrite
-  objectStorage:
-    bucket: "velero-backups"
-  config:
-    region: "us-east-1"
-    s3ForcePathStyle: "true"
-    s3Url: "http://gitlab-minio-svc.gitlab-system.svc.cluster.local:9000"
----
 # Source: velero/templates/upgrade-crds/serviceaccount-upgrade.yaml
 apiVersion: v1
 kind: ServiceAccount
