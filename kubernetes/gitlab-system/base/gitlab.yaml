@@ -83,7 +83,7 @@ spec:
             objectStorage:
               config:
                 key: config
-                secret: gitlab-object-storage-s3cmd
+                secret: gitlab-nas-object-storage-s3cmd
         webservice:
           init:
             resources:
@@ -105,11 +105,16 @@ spec:
       gitlab-runner:
         install: true
       global:
+        minio:
+          enabled: false
         appConfig:
+          backups:
+            bucket: gitlab-backups
+            tmpBucket: gitlab-tmp
           object_store:
             connection:
               key: config
-              secret: gitlab-object-storage
+              secret: gitlab-nas-object-storage
             enabled: true
             proxy_download: true
         gatewayApi:
@@ -155,5 +160,5 @@ spec:
           key: config
           redirect:
             disable: true
-          secret: gitlab-registry-storage
+          secret: gitlab-nas-registry-storage
     version: 10.7.0
