@@ -778,3 +778,35 @@ spec:
       volumes:
         - emptyDir: {}
           name: tmpdir
+---
+apiVersion: operator.open-cluster-management.io/v1
+kind: Klusterlet
+metadata:
+  name: klusterlet
+  annotations:
+    argocd.argoproj.io/sync-options: Prune=false,Delete=false,ServerSideApply=true,DisableClientSideApplyMigration=true,Validate=false
+spec:
+  clusterName: okd1
+  deployOption:
+    mode: Default
+  externalServerURLs:
+    - url: https://api.okd.claffey.cloud:6443
+  imagePullSpec: quay.io/open-cluster-management/registration-operator:v1.4.0@sha256:dd9699e34ce761de289fe00d5a6554cdbba26cf42418d742ed806921aafd3d3e
+  namespace: open-cluster-management-agent
+  registrationConfiguration:
+    bootstrapKubeConfigs:
+      type: None
+    clientCertExpirationSeconds: 31536000
+    featureGates:
+      - feature: ClusterClaim
+        mode: Enable
+      - feature: AddonManagement
+        mode: Enable
+    kubeAPIBurst: 100
+    kubeAPIQPS: 50
+    registrationDriver:
+      authType: csr
+  registrationImagePullSpec: quay.io/open-cluster-management/registration:v1.4.0@sha256:d7c98339085630210e10d1735008e447503b7095a2baf04f867a7bc585e4a0ef
+  resourceRequirement:
+    type: Default
+  workImagePullSpec: quay.io/open-cluster-management/work:v1.4.0@sha256:997310dadb3dbb848795da7f2615cdea585340a8bb93ca3624de866c8e9bca42
