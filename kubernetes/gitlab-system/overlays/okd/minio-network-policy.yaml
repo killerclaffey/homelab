@@ -1,0 +1,41 @@
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: gitlab-minio
+  namespace: gitlab-system
+spec:
+  podSelector:
+    matchLabels:
+      app: minio
+      component: app
+      release: gitlab
+  policyTypes:
+    - Ingress
+    - Egress
+  # Standalone server with a mounted PVC and no outbound notifications.
+  egress: []
+  ingress:
+    - ports:
+        - protocol: TCP
+          port: 9000
+      from:
+        - podSelector:
+            matchLabels:
+              release: gitlab
+            matchExpressions:
+              - key: app
+                operator: In
+                values: [webservice, sidekiq, registry, toolbox, migrations]
+        # Include node agents and temporary Kopia jobs for legacy restores.
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: velero
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: uptime-kuma
+          podSelector:
+            matchLabels:
+              app: uptime-kuma
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: openshift-ingress
