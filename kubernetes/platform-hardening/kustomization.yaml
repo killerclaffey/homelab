@@ -1,39 +1,38 @@
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 resources:
-  - kubeletconfig-master-resources.yaml
-  - kubeletconfig-worker-resources.yaml
-  - machineconfig-boot-network-gate.yaml
-  - controller-resources.yaml
-  - bikely-dev-admission.yaml
-  - ocm-registry.yaml
-  - ocm-operators.yaml
-  - https://github.com/kubevirt/containerized-data-importer/releases/download/v1.67.0/cdi-operator.yaml
-  - https://github.com/kubevirt/kubevirt/releases/download/v1.8.4/kubevirt-operator.yaml
+- kubeletconfig-master-resources.yaml
+- kubeletconfig-worker-resources.yaml
+- machineconfig-boot-network-gate.yaml
+- controller-resources.yaml
+- bikely-dev-admission.yaml
+- ocm-registry.yaml
+- ocm-operators.yaml
+- https://github.com/kubevirt/containerized-data-importer/releases/download/v1.67.0/cdi-operator.yaml
+- https://github.com/kubevirt/kubevirt/releases/download/v1.9.1/kubevirt-operator.yaml
 patches:
-  - target:
-      kind: Deployment
+- patch: |-
+    apiVersion: apps/v1
+    kind: Deployment
+    metadata:
       name: cdi-operator
-    patch: |-
-      apiVersion: apps/v1
-      kind: Deployment
-      metadata:
-        name: cdi-operator
-      spec:
-        template:
-          spec:
-            containers:
-              - name: cdi-operator
-                resources:
-                  limits:
-                    memory: 768Mi
-  # CDI reconciles its CRD to v1beta1 only.
-  - target:
-      kind: CustomResourceDefinition
-      name: cdis\.cdi\.kubevirt\.io
-    patch: |-
-      - op: test
-        path: /spec/versions/0/name
-        value: v1alpha1
-      - op: remove
-        path: /spec/versions/0
+    spec:
+      template:
+        spec:
+          containers:
+            - name: cdi-operator
+              resources:
+                limits:
+                  memory: 768Mi
+  target:
+    kind: Deployment
+    name: cdi-operator
+- patch: |-
+    - op: test
+      path: /spec/versions/0/name
+      value: v1alpha1
+    - op: remove
+      path: /spec/versions/0
+  target:
+    kind: CustomResourceDefinition
+    name: cdis\.cdi\.kubevirt\.io
