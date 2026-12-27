@@ -33,7 +33,7 @@ spec:
           type: RuntimeDefault
       containers:
       - name: ly-os
-        image: image-registry.openshift-image-registry.svc:5000/bikely-dev/ly-os-service:v1
+        image: image-registry.openshift-image-registry.svc:5000/bikely-dev/ly-os-service:v2
         imagePullPolicy: Always
         ports:
         - name: http
@@ -50,8 +50,10 @@ spec:
           value: /tmp
         - name: LEGACY_HMAC_FALLBACK
           value: "true"
+        - name: LY_OS_SETTINGS_URL
+          value: http://bikely-backend-service:4000
         - name: LY_OS_REQUIRE_ENTITLEMENT
-          value: "false"
+          value: "true"
         - name: CORS_ORIGINS
           value: https://devbikely.claffey.cloud
         - name: DATABASE_URL
