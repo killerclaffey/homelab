@@ -4,3 +4,4 @@ kind: Component
 resources:
   - ./rbac.yaml
   - ./route.yaml
+  - ./scc.yaml

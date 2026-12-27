@@ -9,6 +9,7 @@ rules:
   - apiGroups:
       - security.openshift.io
     resourceNames:
+      - homeassistant-runtime
       - anyuid
       - privileged
     resources:

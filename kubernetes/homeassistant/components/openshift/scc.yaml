@@ -1,0 +1,29 @@
+apiVersion: security.openshift.io/v1
+kind: SecurityContextConstraints
+metadata:
+  name: homeassistant-runtime
+allowPrivilegedContainer: false
+allowPrivilegeEscalation: false
+allowHostDirVolumePlugin: false
+allowHostIPC: false
+allowHostNetwork: false
+allowHostPID: false
+allowHostPorts: false
+readOnlyRootFilesystem: true
+requiredDropCapabilities: [ALL]
+# init-run-mounts sets ownership as UID 0. The app runs as the namespace UID.
+allowedCapabilities: [CHOWN, FOWNER, SETUID, SETGID]
+runAsUser:
+  type: RunAsAny
+seLinuxContext:
+  type: MustRunAs
+fsGroup:
+  type: MustRunAs
+supplementalGroups:
+  type: MustRunAs
+seccompProfiles: [runtime/default]
+volumes:
+  - configMap
+  - emptyDir
+  - persistentVolumeClaim
+  - secret
