@@ -3,6 +3,8 @@ kind: Deployment
 metadata:
   name: ly-os-service
   namespace: bikely-dev
+  annotations:
+    argocd.argoproj.io/sync-wave: "3"
   labels:
     app: ly-os-service
     app.kubernetes.io/part-of: ly-platform
