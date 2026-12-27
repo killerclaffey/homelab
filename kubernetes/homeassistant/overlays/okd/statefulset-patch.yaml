@@ -5,6 +5,9 @@ metadata:
   namespace: homeassistant
 spec:
   template:
+    metadata:
+      annotations:
+        openshift.io/required-scc: homeassistant-runtime
     spec:
       initContainers:
         - name: init-run-mounts

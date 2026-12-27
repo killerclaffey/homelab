@@ -10,8 +10,6 @@ rules:
       - security.openshift.io
     resourceNames:
       - homeassistant-runtime
-      - anyuid
-      - privileged
     resources:
       - securitycontextconstraints
     verbs:
