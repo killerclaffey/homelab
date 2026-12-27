@@ -1,7 +1,7 @@
 apiVersion: postgresql.cnpg.io/v1
 kind: Cluster
 metadata:
-  name: immich-database
+  name: immich-database-pg19
   namespace: immich
 spec:
   plugins:
@@ -10,4 +10,4 @@ spec:
       isWALArchiver: true
       parameters:
         barmanObjectName: immich-minio-store
-        serverName: immich-pg16
+        serverName: immich-pg19

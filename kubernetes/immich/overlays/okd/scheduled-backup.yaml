@@ -8,7 +8,7 @@ metadata:
     argocd.argoproj.io/sync-wave: "2"
   labels:
     app.kubernetes.io/instance: immich
-    app.kubernetes.io/name: immich-database
+    app.kubernetes.io/name: immich-database-pg19
 spec:
   schedule: "0 30 4 * * *"
   immediate: false
@@ -17,4 +17,4 @@ spec:
   pluginConfiguration:
     name: barman-cloud.cloudnative-pg.io
   cluster:
-    name: immich-database
+    name: immich-database-pg19

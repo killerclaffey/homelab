@@ -44,22 +44,22 @@ spec:
           valueFrom:
             secretKeyRef:
               key: dbname
-              name: immich-database-app
+              name: immich-database-pg19-app
         - name: DB_HOSTNAME
           valueFrom:
             secretKeyRef:
               key: host
-              name: immich-database-app
+              name: immich-database-pg19-app
         - name: DB_PASSWORD
           valueFrom:
             secretKeyRef:
               key: password
-              name: immich-database-app
+              name: immich-database-pg19-app
         - name: DB_USERNAME
           valueFrom:
             secretKeyRef:
               key: user
-              name: immich-database-app
+              name: immich-database-pg19-app
         - name: IMMICH_HOST
           value: 0.0.0.0
         - name: IMMICH_CONFIG_MACHINE_LEARNING_URLS
