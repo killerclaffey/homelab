@@ -1,0 +1,16 @@
+apiVersion: kubevirt.io/v1
+kind: KubeVirt
+metadata:
+  name: kubevirt
+  namespace: kubevirt
+  annotations:
+    argocd.argoproj.io/sync-options: SkipDryRunOnMissingResource=true,Prune=false,Delete=false
+spec:
+  configuration:
+    developerConfiguration:
+      useEmulation: false
+    imagePullPolicy: IfNotPresent
+    # Keep the optional template API off until VM templates are needed.
+    virtTemplateDeployment:
+      enabled: false
+  imagePullPolicy: IfNotPresent
