@@ -8,3 +8,21 @@ resources:
   - bikely-dev-admission.yaml
   - ocm-registry.yaml
   - ocm-operators.yaml
+  - https://github.com/kubevirt/containerized-data-importer/releases/download/v1.65.0/cdi-operator.yaml
+patches:
+  - target:
+      kind: Deployment
+      name: cdi-operator
+    patch: |-
+      apiVersion: apps/v1
+      kind: Deployment
+      metadata:
+        name: cdi-operator
+      spec:
+        template:
+          spec:
+            containers:
+              - name: cdi-operator
+                resources:
+                  limits:
+                    memory: 768Mi
