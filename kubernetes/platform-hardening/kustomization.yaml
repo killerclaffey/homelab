@@ -27,3 +27,13 @@ patches:
                 resources:
                   limits:
                     memory: 768Mi
+  # CDI reconciles its CRD to v1beta1 only.
+  - target:
+      kind: CustomResourceDefinition
+      name: cdis\.cdi\.kubevirt\.io
+    patch: |-
+      - op: test
+        path: /spec/versions/0/name
+        value: v1alpha1
+      - op: remove
+        path: /spec/versions/0
