@@ -8,6 +8,10 @@ resources:
   - deployment-bikely-frontend-yaml
   - deployment-bikely-tileserver-yaml
   - deployment-bikely-upload-service-yaml
+  - database-ly-os-db.yaml
+  - deployment-ly-os-service.yaml
+  - service-ly-os-service.yaml
+  - route-bikely-dev-ly-os-api.yaml
   - cluster-postgres.yaml
   - external-secret-cnpg-minio.yaml
   - objectstore-bikely-backups.yaml
