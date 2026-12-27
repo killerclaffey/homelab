@@ -39,7 +39,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: llama-server
-          image: ghcr.io/ggml-org/llama.cpp:full-vulkan@sha256:45b74075084c382a9993864930395633a2a5fb8d97a7d50cbd6bf8208ca7f5a2
+          image: ghcr.io/ggml-org/llama.cpp:full-vulkan@sha256:6373a204646a5d9e9596d2e619962617ebd05785b5efd1d2b2e503817271ce19
           imagePullPolicy: IfNotPresent
           command:
             - /app/llama-server
