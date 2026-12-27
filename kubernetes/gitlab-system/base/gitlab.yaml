@@ -156,4 +156,4 @@ spec:
           redirect:
             disable: true
           secret: gitlab-registry-storage
-    version: 10.6.5
+    version: 10.7.0

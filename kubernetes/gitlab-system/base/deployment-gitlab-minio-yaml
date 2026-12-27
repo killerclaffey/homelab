@@ -92,7 +92,7 @@ spec:
         env:
         - name: TZ
           value: UTC
-        image: registry.gitlab.com/gitlab-org/build/cng/gitlab-base:v19.6.4@sha256:9d279e03de8936e967cc2690409c30493ed3cd5286102fdaacedb7bb960f4cbd
+        image: registry.gitlab.com/gitlab-org/build/cng/gitlab-base:v19.7.0@sha256:898ed9f8be2fd7e1067a72f85530e938aed6238f5d92c72281b4986e759ccc5e
         imagePullPolicy: IfNotPresent
         name: configure
         resources:
