@@ -9,7 +9,7 @@ metadata:
     app.kubernetes.io/instance: immich
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: server
-    app.kubernetes.io/version: v2.6.3
+    app.kubernetes.io/version: v4.0.1
     helm.sh/chart: immich-0.11.1
   name: immich-server
   namespace: immich
@@ -31,7 +31,7 @@ spec:
     metadata:
       annotations:
         kubectl.kubernetes.io/restartedAt: '2026-04-11T14:50:16-04:00'
-        backup.velero.io/backup-volumes-excludes: data
+        backup.velero.io/backup-volumes-excludes: data,cache
       labels:
         app.kubernetes.io/controller: main
         app.kubernetes.io/instance: immich
@@ -62,14 +62,14 @@ spec:
               name: immich-database-app
         - name: IMMICH_HOST
           value: 0.0.0.0
-        - name: IMMICH_MACHINE_LEARNING_URL
+        - name: IMMICH_CONFIG_MACHINE_LEARNING_URLS
           value: http://immich-machine-learning:3003
         - name: IMMICH_TELEMETRY_INCLUDE
           value: all
         - name: REDIS_HOSTNAME
           value: immich-valkey
         # renovate: datasource=github-releases depName=immich-app/immich
-        image: ghcr.io/immich-app/immich-server:v3.4.3@sha256:28d427a66d98fd2812211fb596639eab213d3450472b458601cf8de8d2e81440
+        image: ghcr.io/immich-app/immich-server:v4.0.1@sha256:f77527b0defb6cb2a031913d654664096258383d80888cae77c15661b9593907
         imagePullPolicy: IfNotPresent
         livenessProbe:
           failureThreshold: 3
@@ -106,7 +106,7 @@ spec:
             memory: 256Mi
           limits:
             cpu: "2"
-            memory: 2Gi
+            memory: 4Gi
         securityContext:
           allowPrivilegeEscalation: false
           capabilities:
@@ -131,6 +131,8 @@ spec:
         volumeMounts:
         - mountPath: /data
           name: data
+        - mountPath: /cache
+          name: cache
       dnsPolicy: ClusterFirst
       enableServiceLinks: false
       restartPolicy: Always
@@ -145,3 +147,6 @@ spec:
       - name: data
         persistentVolumeClaim:
           claimName: immich-photos-library
+      - name: cache
+        persistentVolumeClaim:
+          claimName: immich-server-cache

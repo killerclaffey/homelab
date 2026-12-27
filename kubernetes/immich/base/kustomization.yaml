@@ -8,6 +8,7 @@ resources:
   - namespace.yaml
   - pvc-immich-machine-learning-yaml
   - pvc-immich-photos-library-yaml
+  - pvc-immich-server-cache-yaml
   - pvc-immich-valkey-yaml
   - route-immich-server-yaml
   - service-immich-machine-learning-yaml
