@@ -6,3 +6,4 @@ resources:
   - machineconfig-boot-network-gate.yaml
   - controller-resources.yaml
   - bikely-dev-admission.yaml
+  - ocm-registry.yaml

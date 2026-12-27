@@ -1,0 +1,14 @@
+# The built-in system:image-pullers binding grants pulls in this namespace.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: ocm-mirror-puller
+  namespace: open-cluster-management-hub
+automountServiceAccountToken: false
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: ocm-pull-secret-reader
+  namespace: open-cluster-management
+automountServiceAccountToken: false
