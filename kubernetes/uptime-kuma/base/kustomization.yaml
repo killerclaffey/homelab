@@ -10,6 +10,7 @@ resources:
   - mariadb-pvc.yaml
   - mariadb-service.yaml
   - mariadb-statefulset.yaml
+  - mariadb-export.yaml
 configMapGenerator:
   - files:
       - seed-monitors.cjs

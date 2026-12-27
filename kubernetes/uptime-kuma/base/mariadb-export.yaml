@@ -1,0 +1,66 @@
+# Velero runs the dump before reading the volume. Never copy the live MariaDB
+# data directory. The post-hook removes the temporary export after the copy.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mariadb-export
+  namespace: uptime-kuma
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: mariadb-export
+  template:
+    metadata:
+      labels:
+        app: mariadb-export
+      annotations:
+        backup.velero.io/backup-volumes: export
+        pre.hook.backup.velero.io/container: exporter
+        pre.hook.backup.velero.io/on-error: Fail
+        pre.hook.backup.velero.io/timeout: 5m
+        pre.hook.backup.velero.io/command: >-
+          ["/bin/sh","-ec","umask 077; mariadb-dump --host=mariadb --user=kuma --single-transaction --quick --skip-lock-tables --no-tablespaces --hex-blob kuma > /dump/kuma.sql.tmp; test -s /dump/kuma.sql.tmp; mv /dump/kuma.sql.tmp /dump/kuma.sql"]
+        post.hook.backup.velero.io/container: exporter
+        post.hook.backup.velero.io/command: '["/bin/sh","-ec","rm -f /dump/kuma.sql /dump/kuma.sql.tmp"]'
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      restartPolicy: Always
+      schedulerName: default-scheduler
+      dnsPolicy: ClusterFirst
+      containers:
+        - name: exporter
+          image: docker.io/library/mariadb:13.1.2@sha256:396c449ce655b679f6abca2ecbcf7c2dfe1df233b3f22d83f2db17d5fcd1006c
+          command: ["sleep", "infinity"]
+          env:
+            - name: MYSQL_PWD
+              valueFrom:
+                secretKeyRef:
+                  name: mariadb-secret
+                  key: mariadb-password
+          securityContext:
+            allowPrivilegeEscalation: false
+            privileged: false
+            runAsNonRoot: true
+            readOnlyRootFilesystem: true
+            seccompProfile:
+              type: RuntimeDefault
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests:
+              cpu: 5m
+              memory: 32Mi
+            limits:
+              cpu: 250m
+              memory: 256Mi
+          volumeMounts:
+            - name: export
+              mountPath: /dump
+      volumes:
+        - name: export
+          emptyDir:
+            sizeLimit: 1Gi
