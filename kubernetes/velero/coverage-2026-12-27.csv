@@ -1,0 +1,70 @@
+Namespace,PVC,Storage class,Capacity,Running pods,CNPG cluster,Namespace in daily schedule,Observed protection,Evidence
+9router,9router-data,truenas-nfs-bulk,5Gi,1,,yes,Velero filesystem,daily-app-backup-20261227020047 (3127963 bytes)
+bikely,bikely-db-1,tns-nvmeof-nvme,20Gi,1,bikely-db,yes,Barman cluster backup,2026-12-26T02:20:36Z
+bikely,bikely-db-1-wal,tns-nvmeof-nvme,5Gi,1,bikely-db,yes,Barman cluster backup,2026-12-26T02:20:36Z
+bikely,bikely-tiles-pvc,tns-nvmeof-nvme,10Gi,1,,yes,Unverified,
+bikely-dev,bikely-db-1,tns-nvmeof-nvme,25Gi,1,bikely-db,yes,Barman cluster backup,2026-12-26T02:11:18Z
+bikely-dev,bikely-db-1-wal,tns-nvmeof-nvme,10Gi,1,bikely-db,yes,Barman cluster backup,2026-12-26T02:11:18Z
+bikely-dev,bikely-tiles-pvc,tns-nvmeof-nvme,10Gi,1,,yes,Unverified,
+ghostfolio,ghostfolio-db-1,tns-nvmeof-nvme,10Gi,1,ghostfolio-db,yes,Barman cluster backup,2026-12-27T01:52:36Z
+ghostfolio,ghostfolio-db-1-wal,tns-nvmeof-nvme,5Gi,1,ghostfolio-db,yes,Barman cluster backup,2026-12-27T01:52:36Z
+ghostfolio,ghostfolio-valkey,truenas-nfs-bulk,2Gi,1,,yes,Unverified,
+gitlab-system,gitlab-minio,truenas-nfs-bulk,100Gi,1,,yes,Unverified,
+gitlab-system,gitlab-rails-db-1,tns-nvmeof-nvme,20Gi,1,gitlab-rails-db,yes,Barman cluster backup,2026-12-26T02:45:20Z
+gitlab-system,gitlab-rails-db-1-wal,tns-nvmeof-nvme,5Gi,1,gitlab-rails-db,yes,Barman cluster backup,2026-12-26T02:45:20Z
+gitlab-system,gitlab-valkey,truenas-nfs-bulk,5Gi,1,,yes,Unverified,
+gitlab-system,repo-data-gitlab-gitaly-0,truenas-nfs-bulk,50Gi,1,,yes,Velero filesystem,daily-app-backup-20261227020047 (963153062 bytes)
+homeassistant,homeassistant,tns-nvmeof-nvme,5Gi,1,,yes,Velero filesystem,daily-app-backup-20261227020047 (15580243 bytes)
+homeassistant,homeassistant-1,tns-nvmeof-nvme,35Gi,1,homeassistant,yes,Barman cluster backup,2026-12-27T02:06:13Z
+homeassistant,homeassistant-1-wal,tns-nvmeof-nvme,30Gi,1,homeassistant,yes,Barman cluster backup,2026-12-27T02:06:13Z
+homeassistant,homeassistant-5,tns-nvmeof-nvme,35Gi,1,homeassistant,yes,Barman cluster backup,2026-12-27T02:06:13Z
+homeassistant,homeassistant-5-wal,tns-nvmeof-nvme,30Gi,1,homeassistant,yes,Barman cluster backup,2026-12-27T02:06:13Z
+homeassistant,homeassistant-6,tns-nvmeof-nvme,35Gi,1,homeassistant,yes,Barman cluster backup,2026-12-27T02:06:13Z
+homeassistant,homeassistant-6-wal,tns-nvmeof-nvme,30Gi,1,homeassistant,yes,Barman cluster backup,2026-12-27T02:06:13Z
+homeassistant,music-assistant-server,tns-nvmeof-nvme,1Gi,1,,yes,Velero filesystem,daily-app-backup-20261227020047 (11985761 bytes)
+immich,immich-database-2,truenas-iscsi-nvme,50Gi,1,immich-database,yes,Barman cluster backup,2026-12-27T02:11:07Z
+immich,immich-database-3,truenas-iscsi-nvme,50Gi,1,immich-database,yes,Barman cluster backup,2026-12-27T02:11:07Z
+immich,immich-machine-learning,truenas-nfs-bulk,30Gi,2,,yes,Unverified,
+immich,immich-photos-library,truenas-nfs-hdd,1598Gi,2,,yes,Local scheduled ZFS,TrueNAS task 2 auto-2026-12-26_20-48
+immich,immich-valkey,truenas-nfs-bulk,10Gi,1,,yes,Unverified,
+llm-bench,llm-bench-data,tns-nfs-nvme,160Gi,0,,no,Unverified,
+mailu,mail-storage,tns-nfs-nvme,50Gi,5,,yes,Velero filesystem,daily-app-backup-20261227020047 (170309393 bytes)
+mailu,mailu-postgres-1,tns-nvmeof-nvme,10Gi,1,mailu-postgres,yes,Barman cluster backup,2026-12-27T01:58:58Z
+mailu,mailu-postgres-1-wal,tns-nvmeof-nvme,5Gi,1,mailu-postgres,yes,Barman cluster backup,2026-12-27T01:58:58Z
+mailu,mailu-postgres-2,tns-nvmeof-nvme,10Gi,1,mailu-postgres,yes,Barman cluster backup,2026-12-27T01:58:58Z
+mailu,mailu-postgres-2-wal,tns-nvmeof-nvme,5Gi,1,mailu-postgres,yes,Barman cluster backup,2026-12-27T01:58:58Z
+mealie,mealie-api-data,truenas-nfs-bulk,10Gi,1,,yes,Velero filesystem,daily-app-backup-20261227020047 (57506980 bytes)
+monitoring,alertmanager-prometheus-stack-kube-prom-alertmanager-db-alertmanager-prometheus-stack-kube-prom-alertmanager-0,truenas-nfs-bulk,2Gi,1,,no,Unverified,
+monitoring,prometheus-prometheus-stack-kube-prom-prometheus-db-prometheus-prometheus-stack-kube-prom-prometheus-0,truenas-nfs-bulk,50Gi,1,,no,Unverified,
+nextcloud-fpm,nextcloud,truenas-nfs-bulk,5Gi,2,,yes,Velero filesystem,daily-app-backup-20261227020047 (799728856 bytes)
+nextcloud-fpm,nextcloud-3,tns-nvmeof-nvme,20Gi,1,nextcloud,yes,Barman cluster backup,2026-12-27T02:01:15Z
+nextcloud-fpm,nextcloud-3-wal,tns-nvmeof-nvme,20Gi,1,nextcloud,yes,Barman cluster backup,2026-12-27T02:01:15Z
+nextcloud-fpm,nextcloud-4,tns-nvmeof-nvme,20Gi,1,nextcloud,yes,Barman cluster backup,2026-12-27T02:01:15Z
+nextcloud-fpm,nextcloud-4-wal,tns-nvmeof-nvme,20Gi,1,nextcloud,yes,Barman cluster backup,2026-12-27T02:01:15Z
+nextcloud-fpm,nextcloud-config,truenas-nfs-bulk,2Gi,2,,yes,Velero filesystem,daily-app-backup-20261227020047 (114673 bytes)
+nextcloud-fpm,nextcloud-custom-apps,truenas-nfs-bulk,5Gi,2,,yes,Velero filesystem,daily-app-backup-20261227020047 (606504797 bytes)
+nextcloud-fpm,nextcloud-data,truenas-nfs-bulk,20Gi,2,,yes,Velero filesystem,daily-app-backup-20261227020047 (280324294 bytes)
+nextcloud-fpm,nextcloud-themes,truenas-nfs-bulk,2Gi,2,,yes,Velero filesystem,daily-app-backup-20261227020047 (27367 bytes)
+nextcloud-fpm,nextcloud-valkey,tns-nvmeof-nvme,2Gi,1,,yes,Unverified,
+paperless-ngx,paperless-db-1,tns-nvmeof-nvme,10Gi,1,paperless-db,yes,Barman cluster backup,2026-12-26T02:30:07Z
+paperless-ngx,paperless-db-1-wal,tns-nvmeof-nvme,5Gi,1,paperless-db,yes,Barman cluster backup,2026-12-26T02:30:07Z
+paperless-ngx,paperless-ngx-consume,truenas-nfs-hdd,20Gi,1,,yes,Velero filesystem,daily-app-backup-20261227020047 (0 bytes)
+paperless-ngx,paperless-ngx-data,truenas-nfs-hdd,10Gi,1,,yes,Velero filesystem,daily-app-backup-20261227020047 (71967116 bytes)
+paperless-ngx,paperless-ngx-export,truenas-nfs-hdd,20Gi,1,,yes,Velero filesystem,daily-app-backup-20261227020047 (0 bytes)
+paperless-ngx,paperless-ngx-media,truenas-nfs-hdd,100Gi,1,,yes,Velero filesystem,daily-app-backup-20261227020047 (830578458 bytes)
+paperless-ngx,paperless-ngx-valkey,truenas-nfs-bulk,5Gi,1,,yes,Unverified,
+renovate,renovate-cache,truenas-nfs-bulk,1Gi,0,,no,Unverified,
+smoke-test,pvc-speed-tns-nfs,tns-nfs-nvme,5Gi,0,,no,Unverified,
+smoke-test,pvc-speed-tns-nvmeof,tns-nvmeof-nvme,5Gi,0,,no,Unverified,
+smoke-test,pvc-speed-tns-nvmeof-tb,tns-nvmeof-thunderbolt,5Gi,0,,no,Unverified,
+smoke-test,pvc-speed-truenas-iscsi,truenas-iscsi-nvme,5Gi,0,,no,Unverified,
+smoke-test,pvc-speed-truenas-nfs,truenas-nfs-bulk,5Gi,0,,no,Unverified,
+stackrox,central-db,truenas-iscsi-nvme,100Gi,1,,no,Unverified,
+stackrox,central-db-backup,truenas-iscsi-nvme,200Gi,1,,no,Unverified,
+stackrox,scanner-v4-db,truenas-iscsi-nvme,50Gi,1,,no,Unverified,
+stirling-pdf,stirling-pdf-configs,truenas-nfs-bulk,5Gi,1,,yes,Velero filesystem,daily-app-backup-20261227020047 (610769 bytes)
+truenas-csi,test,truenas-nfs-bulk,1Gi,0,,no,Unverified,
+uptime-kuma,mariadb-data,truenas-iscsi-nvme,5Gi,1,,yes,MariaDB logical export,daily-app-backup-20261227020047 (export)
+uptime-kuma,uptime-kuma,truenas-nfs-bulk,10Gi,1,,yes,Velero filesystem,daily-app-backup-20261227020047 (9725986 bytes)
+vault,vault-data,truenas-iscsi-nvme,10Gi,1,,yes,Local scheduled ZFS,TrueNAS task 1
+weewx,weewx-data,truenas-nfs-bulk,5Gi,1,,yes,Velero filesystem,daily-app-backup-20261227020047 (144745972 bytes)
