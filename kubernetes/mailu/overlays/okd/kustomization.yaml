@@ -1,6 +1,9 @@
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 resources:
+  - scheduled-backup.yaml
   - backup-store.yaml
   - ../../base
   - route.yaml
+patches:
+  - path: backup-plugin.yaml
