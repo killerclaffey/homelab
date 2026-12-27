@@ -24,6 +24,15 @@
     },
     {
       "customType": "regex",
+      "description": "Track CloudNativePG Cluster OCI extension image references (e.g. pgsty/cnpg/vchord)",
+      "matchStrings": [
+        "#\\s*renovate:\\s*datasource=docker\\s+depName=(?<depName>[^\\s]+)\\n\\s*reference:\\s*[\"']?[^:@\"'\\s]+:(?<currentValue>[^@\"'\\s]+)(?:@(?<currentDigest>sha256:[a-f0-9]+))?[\"']?"
+      ],
+      "datasourceTemplate": "docker",
+      "managerFilePatterns": ["/kubernetes\\/.+(\\.yaml|\\.yml|-yaml|-yml)$/"]
+    },
+    {
+      "customType": "regex",
       "description": "Track prometheus-config-reloader CLI flag in prometheus-operator deployment",
       "matchStrings": [
         "--prometheus-config-reloader=(?<depName>[^:@\\s]+):(?<currentValue>[^@\\s]+)(?:@(?<currentDigest>sha256:[a-f0-9]+))?"
@@ -67,11 +76,20 @@
       "description": "CloudNativePG PostgreSQL & VectorChord - keep same major version automated, flag major upgrades separately",
       "matchPackageNames": [
         "ghcr.io/cloudnative-pg/postgresql",
-        "ghcr.io/tensorchord/cloudnative-vectorchord"
+        "ghcr.io/tensorchord/cloudnative-vectorchord",
+        "ghcr.io/pgsty/cnpg/vchord"
       ],
       "separateMajorMinor": true,
       "separateMultipleMajor": true,
       "pinDigests": true
+    },
+    {
+      "description": "Skip ArgoCD Operator CR (uses split image + version fields) and OLM/externally-managed platform-hardening patches",
+      "enabled": false,
+      "matchFileNames": [
+        "kubernetes/argocd/base/argocd.yaml",
+        "kubernetes/platform-hardening/controller-resources.yaml"
+      ]
     },
     {
       "description": "OKD/OpenShift system images - skip",
