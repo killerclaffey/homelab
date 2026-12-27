@@ -85,7 +85,7 @@ spec:
         seccompProfile: { type: RuntimeDefault }
       containers:
         - name: audit
-          image: registry.access.redhat.com/ubi9/python-312-minimal@sha256:fab851daa6db1c0738838023d517d1bdc74f3e80976f757d0f100b3e07297264
+          image: registry.access.redhat.com/ubi9/python-312-minimal@sha256:cefb10a01046bcbe82749dac7ec0a3ec94e6795a046ef92b32d5348b804cd5c7
           command: [python3, -B, /src/audit.py, --serve]
           resources:
             requests: { cpu: 25m, memory: 96Mi }
