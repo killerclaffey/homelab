@@ -14,6 +14,7 @@ spec:
       name: daily-volume-policy
     ttl: 720h0m0s # 30-day retention
     includedNamespaces:
+      - 9router
       - argocd
       - bikely
       - bikely-dev
@@ -21,12 +22,16 @@ spec:
       - cnpg-system
       - external-dns
       - external-secrets
+      - ghostfolio
       - gitlab-system
       - homeassistant
       - immich
+      - mailu
       - mealie
       - nextcloud-fpm
       - paperless-ngx
+      - stirling-pdf
       - uptime-kuma
       - vault
+      - weewx
     includeClusterResources: false

@@ -5,6 +5,7 @@ metadata:
     meta.helm.sh/release-name: mealie
     meta.helm.sh/release-namespace: mealie
   labels:
+    backup.claffey.cloud/method: filesystem
     app.kubernetes.io/instance: mealie
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: mealie
@@ -14,7 +15,7 @@ metadata:
   namespace: mealie
 spec:
   accessModes:
-  - ReadWriteOnce
+    - ReadWriteOnce
   resources:
     requests:
       storage: 10Gi

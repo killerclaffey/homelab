@@ -4,6 +4,7 @@ metadata:
   name: mail-storage
   namespace: mailu
   labels:
+    backup.claffey.cloud/method: filesystem
     app.kubernetes.io/name: mailu
     app.kubernetes.io/component: storage
 spec:

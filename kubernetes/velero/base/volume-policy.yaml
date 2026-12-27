@@ -14,3 +14,10 @@ data:
             backup.claffey.cloud/method: filesystem
         action:
           type: fs-backup
+      # GitLab's operator owns the Gitaly claim. Match its existing labels.
+      - conditions:
+          pvcLabels:
+            app: gitaly
+            release: gitlab
+        action:
+          type: fs-backup
