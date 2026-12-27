@@ -68,6 +68,11 @@ metadata:
   annotations:
     argocd.argoproj.io/sync-options: Prune=false,Delete=false,ServerSideApply=true,DisableClientSideApplyMigration=true,Validate=false
 spec:
+  # OKD mirrors of the 2026-12-23 linux/amd64 builds. See ocm-images.md.
+  registrationImagePullSpec: image-registry.openshift-image-registry.svc:5000/open-cluster-management-hub/ocm-registration:build-20261223-7317b8080162@sha256:7317b808016217c493766054c027bab042c617ccad8dcd1fca9049735671c89b
+  workImagePullSpec: image-registry.openshift-image-registry.svc:5000/open-cluster-management-hub/ocm-work:build-20261223-dec7daa93df6@sha256:dec7daa93df641a34fc1eeb1e42c641a71a1240529b495a5086cea712d9c509b
+  placementImagePullSpec: image-registry.openshift-image-registry.svc:5000/open-cluster-management-hub/ocm-placement:build-20261223-e06474d565f4@sha256:e06474d565f491aaf3c3f3d02b8c834f98cf67fa110b7c72f2302ec3490cd483
+  addOnManagerImagePullSpec: image-registry.openshift-image-registry.svc:5000/open-cluster-management-hub/ocm-addon-manager:build-20261223-f85f5bc229a3@sha256:f85f5bc229a36704436e05a9de23441d9c89eef0ac7e93826c90eb3ac8f1df69
   resourceRequirement:
     type: ResourceRequirement
     resourceRequirements:
