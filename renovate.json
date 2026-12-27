@@ -97,10 +97,11 @@
       "matchPackageNames": ["/quay.io\\/okd\\/.*/", "/quay.io\\/openshift.*/"]
     },
     {
-      "description": "Internal OpenShift registry - CI-built images with no upstream to track; lookups fail on the service-CA cert",
+      "description": "Internal OpenShift & GitLab registries - CI-built images with no upstream to track",
       "enabled": false,
       "matchPackageNames": [
-        "/^image-registry\\.openshift-image-registry\\.svc:5000\\//"
+        "/^image-registry\\.openshift-image-registry\\.svc:5000\\//",
+        "/^registry\\.apps\\.okd\\.claffey\\.cloud\\//"
       ]
     },
     {
