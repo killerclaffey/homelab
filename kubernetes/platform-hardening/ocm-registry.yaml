@@ -12,3 +12,72 @@ metadata:
   name: ocm-pull-secret-reader
   namespace: open-cluster-management
 automountServiceAccountToken: false
+---
+# If the puller is recreated, update both references to its generated secret.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: ocm-pull-secret-reader
+  namespace: open-cluster-management-hub
+rules:
+  - apiGroups: [""]
+    resources: [secrets]
+    resourceNames: [ocm-mirror-puller-dockercfg-rh2jz]
+    verbs: [get]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: ocm-pull-secret-reader
+  namespace: open-cluster-management-hub
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: ocm-pull-secret-reader
+subjects:
+  - kind: ServiceAccount
+    name: ocm-pull-secret-reader
+    namespace: open-cluster-management
+---
+apiVersion: external-secrets.io/v1
+kind: SecretStore
+metadata:
+  name: ocm-mirror
+  namespace: open-cluster-management
+spec:
+  provider:
+    kubernetes:
+      remoteNamespace: open-cluster-management-hub
+      server:
+        url: https://kubernetes.default.svc
+        caProvider:
+          type: ConfigMap
+          name: kube-root-ca.crt
+          key: ca.crt
+      auth:
+        serviceAccount:
+          name: ocm-pull-secret-reader
+---
+# OCM propagates its clusteradm pull secret to the managed namespaces.
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: ocm-mirror
+  namespace: open-cluster-management
+spec:
+  refreshInterval: 1h
+  secretStoreRef:
+    name: ocm-mirror
+    kind: SecretStore
+  target:
+    name: open-cluster-management-image-pull-credentials
+    creationPolicy: Merge
+    template:
+      type: kubernetes.io/dockerconfigjson
+      data:
+        .dockerconfigjson: '{"auths":{{ .registryConfig }}}'
+  data:
+    - secretKey: registryConfig
+      remoteRef:
+        key: ocm-mirror-puller-dockercfg-rh2jz
+        property: .dockercfg
