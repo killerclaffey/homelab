@@ -32,14 +32,7 @@ const monitors = [
   ["Grafana", "https://grafana.apps.okd.claffey.cloud", 3, 1],
   ["Prometheus", "https://prometheus.apps.okd.claffey.cloud", 3, 2, 1],
   ["Alertmanager", "https://alertmanager.apps.okd.claffey.cloud", 3, 3, 1],
-  [
-    "MinIO",
-    "https://minio.apps.okd.claffey.cloud",
-    2,
-    3,
-    1,
-    ["200-299", "403"],
-  ],
+  ["MinIO", "https://minio.claffey.cloud:9000/minio/health/live", 3, 5],
   ["GitLab Registry", "https://registry.apps.okd.claffey.cloud", 2, 2, 1],
   [
     "OpenShift Console",
