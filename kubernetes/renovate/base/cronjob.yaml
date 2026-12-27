@@ -27,7 +27,7 @@ spec:
           schedulerName: default-scheduler
           containers:
             - name: renovate
-              image: ghcr.io/renovatebot/renovate:45@sha256:04203d0da3ab0e6c4d8aad6790275f18a934d1569d7194ede403192509b92756
+              image: ghcr.io/renovatebot/renovate:45@sha256:60480bd7ef0919c07d031180ff98427daf108d2596f5fa15c91bd3bdc44e6f97
               imagePullPolicy: IfNotPresent
               env:
                 # GitLab self-hosted (primary)
