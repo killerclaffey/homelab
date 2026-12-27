@@ -120,8 +120,8 @@ spec:
               apiVersion: v1
               fieldPath: metadata.name
         - name: AGENT_IMAGE
-          value: quay.io/open-cluster-management/registration-operator:v1.1.1
-        image: quay.io/open-cluster-management/registration-operator:v1.1.1
+          value: quay.io/open-cluster-management/registration-operator:v1.4.0@sha256:dd9699e34ce761de289fe00d5a6554cdbba26cf42418d742ed806921aafd3d3e
+        image: quay.io/open-cluster-management/registration-operator:v1.4.0@sha256:dd9699e34ce761de289fe00d5a6554cdbba26cf42418d742ed806921aafd3d3e
         imagePullPolicy: IfNotPresent
         livenessProbe:
           failureThreshold: 3
