@@ -38,4 +38,5 @@ spec:
               app: uptime-kuma
         - namespaceSelector:
             matchLabels:
-              kubernetes.io/metadata.name: openshift-ingress
+              # OKD routers use host networking.
+              network.openshift.io/policy-group: ingress
