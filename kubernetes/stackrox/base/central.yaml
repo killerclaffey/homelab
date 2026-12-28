@@ -28,3 +28,7 @@ spec:
         persistentVolumeClaim:
           size: 50Gi
           storageClassName: truenas-iscsi-nvme
+  customize:
+    envVars:
+      - name: ROX_SCAN_TIMEOUT
+        value: "25m"
