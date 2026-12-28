@@ -8,3 +8,7 @@ metadata:
 spec:
   clusterName: homelab-cluster
   centralEndpoint: central.stackrox.svc:443
+  customize:
+    envVars:
+      - name: ROX_SCAN_TIMEOUT
+        value: "25m"
