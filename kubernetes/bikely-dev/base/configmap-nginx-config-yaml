@@ -93,9 +93,9 @@ data:
                 proxy_cache_bypass $http_upgrade;
             }
 
-            # Wakely microservice API proxy
-            location /api/wakely {
-                proxy_pass http://wakely-service.bikely-dev:4108;
+            # Timely microservice API proxy
+            location /api/timely {
+                proxy_pass http://timely-service.bikely-dev:4108;
                 proxy_http_version 1.1;
                 proxy_set_header Upgrade $http_upgrade;
                 proxy_set_header Connection 'upgrade';

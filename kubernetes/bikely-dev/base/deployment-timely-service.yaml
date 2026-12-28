@@ -1,12 +1,12 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: wakely-service
+  name: timely-service
   namespace: bikely-dev
   annotations:
     argocd.argoproj.io/sync-wave: "3"
   labels:
-    app: wakely-service
+    app: timely-service
     app.kubernetes.io/part-of: ly-platform
 spec:
   progressDeadlineSeconds: 600
@@ -14,7 +14,7 @@ spec:
   revisionHistoryLimit: 10
   selector:
     matchLabels:
-      app: wakely-service
+      app: timely-service
   strategy:
     rollingUpdate:
       maxSurge: 25%
@@ -23,7 +23,7 @@ spec:
   template:
     metadata:
       labels:
-        app: wakely-service
+        app: timely-service
         app.kubernetes.io/part-of: ly-platform
     spec:
       automountServiceAccountToken: false
@@ -32,8 +32,8 @@ spec:
         seccompProfile:
           type: RuntimeDefault
       containers:
-      - name: wakely
-        image: image-registry.openshift-image-registry.svc:5000/bikely-dev/wakely-service:v1
+      - name: timely
+        image: image-registry.openshift-image-registry.svc:5000/bikely-dev/timely-service:v1
         imagePullPolicy: Always
         ports:
         - name: http
@@ -42,7 +42,7 @@ spec:
         env:
         - name: NODE_ENV
           value: production
-        - name: WAKELY_PORT
+        - name: TIMELY_PORT
           value: "4108"
         - name: PORT
           value: "4108"
@@ -50,16 +50,16 @@ spec:
           value: /tmp
         - name: LEGACY_HMAC_FALLBACK
           value: "true"
-        - name: WAKELY_SETTINGS_URL
+        - name: TIMELY_SETTINGS_URL
           value: http://bikely-backend-service:4000
-        - name: WAKELY_REQUIRE_ENTITLEMENT
+        - name: TIMELY_REQUIRE_ENTITLEMENT
           value: "true"
         - name: CORS_ORIGINS
           value: https://devbikely.claffey.cloud
         - name: DATABASE_URL
           valueFrom:
             secretKeyRef:
-              name: wakely-db-secret
+              name: timely-db-secret
               key: DATABASE_URL
         - name: JWT_SECRET
           valueFrom:

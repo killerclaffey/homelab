@@ -1,14 +1,14 @@
 apiVersion: route.openshift.io/v1
 kind: Route
 metadata:
-  name: bikely-dev-wakely-api
+  name: bikely-dev-timely-api
   namespace: bikely-dev
   labels:
-    app: wakely-service
+    app: timely-service
     app.kubernetes.io/part-of: ly-platform
 spec:
   host: devbikely.claffey.cloud
-  path: /api/wakely
+  path: /api/timely
   port:
     targetPort: 4108
   tls:
@@ -18,6 +18,6 @@ spec:
       name: bikely-dev-routes-tls
   to:
     kind: Service
-    name: wakely-service
+    name: timely-service
     weight: 100
   wildcardPolicy: None
