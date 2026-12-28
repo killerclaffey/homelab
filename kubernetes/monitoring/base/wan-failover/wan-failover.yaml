@@ -304,6 +304,7 @@ spec:
           annotations:
             summary: "OPNsense Fiber (PPPoE) gateway is DOWN"
             description: "Primary fiber interface {{ $labels.device }} (gateway {{ $labels.gateway }}) is reporting status={{ $labels.status }} for over 1m."
+            dashboard_url: "https://grafana.apps.okd.claffey.cloud/d/opnsense-wan-failover"
         - alert: WanFailoverActive
           expr: homelab_wan_failover_active == 1
           for: 1m
@@ -313,6 +314,7 @@ spec:
           annotations:
             summary: "OPNsense WAN failover active — running on backup Cable modem"
             description: "Outbound internet traffic has failed over from Fiber (pppoe0) to Cable (igc0)."
+            dashboard_url: "https://grafana.apps.okd.claffey.cloud/d/opnsense-wan-failover"
         - alert: WanFiberPacketLossHigh
           expr: homelab_wan_gateway_loss_percent{wan="fiber"} > 2
           for: 2m
@@ -322,6 +324,7 @@ spec:
           annotations:
             summary: "High packet loss on Fiber (PPPoE): {{ $value | printf \"%.1f\" }}%"
             description: "OPNsense dpinger reports {{ $value | printf \"%.1f\" }}% packet loss on fiber gateway {{ $labels.gateway }} for over 2m."
+            dashboard_url: "https://grafana.apps.okd.claffey.cloud/d/opnsense-wan-failover"
         - alert: WanFiberLatencyHigh
           expr: homelab_wan_gateway_rtt_ms{wan="fiber"} > 50
           for: 3m
@@ -331,6 +334,7 @@ spec:
           annotations:
             summary: "High latency on Fiber (PPPoE): {{ $value | printf \"%.1f\" }}ms"
             description: "OPNsense dpinger reports {{ $value | printf \"%.1f\" }}ms RTT on fiber gateway {{ $labels.gateway }} for over 3m."
+            dashboard_url: "https://grafana.apps.okd.claffey.cloud/d/opnsense-wan-failover"
         - alert: WanFlapping
           expr: increase(homelab_wan_failover_transitions_total[1h]) >= 3
           for: 1m
@@ -340,6 +344,7 @@ spec:
           annotations:
             summary: "OPNsense WAN is flapping ({{ $value | printf \"%.0f\" }} transitions in 1h)"
             description: "Active egress WAN has switched {{ $value | printf \"%.0f\" }} times in the last hour."
+            dashboard_url: "https://grafana.apps.okd.claffey.cloud/d/opnsense-wan-failover"
         - alert: WanCableDown
           expr: homelab_wan_gateway_up{wan="cable"} == 0
           for: 2m
@@ -349,3 +354,4 @@ spec:
           annotations:
             summary: "Backup Cable modem gateway (igc0) is DOWN"
             description: "Failover cable gateway {{ $labels.gateway }} is down — no WAN redundancy available."
+            dashboard_url: "https://grafana.apps.okd.claffey.cloud/d/opnsense-wan-failover"
