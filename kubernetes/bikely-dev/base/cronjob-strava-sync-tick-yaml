@@ -19,6 +19,7 @@ spec:
     spec:
       activeDeadlineSeconds: 120
       backoffLimit: 1
+      ttlSecondsAfterFinished: 86400
       template:
         spec:
           automountServiceAccountToken: false
@@ -42,7 +43,7 @@ spec:
                 - -c
                 - |
                   set -eu
-                  curl -fsS --max-time 30 -X POST \
+                  curl -fsS --max-time 30 --retry 3 --retry-delay 5 --retry-connrefused -X POST \
                     -H "x-ly-service-token: ${LY_SERVICE_TOKEN}" \
                     http://bikely-backend-service:4000/api/strava/sync/tick
                   echo ""
