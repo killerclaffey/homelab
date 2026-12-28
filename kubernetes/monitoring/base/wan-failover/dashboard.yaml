@@ -1,0 +1,150 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: opnsense-wan-failover-dashboard
+  namespace: monitoring
+  labels:
+    grafana_dashboard: "1"
+data:
+  opnsense-wan-failover.json: |
+    {
+      "uid": "opnsense-wan-failover",
+      "title": "OPNsense WAN & Failover",
+      "tags": ["opnsense", "wan", "failover", "network"],
+      "schemaVersion": 39,
+      "version": 1,
+      "refresh": "15s",
+      "time": { "from": "now-24h", "to": "now" },
+      "panels": [
+        {
+          "id": 1,
+          "title": "WAN Failover State",
+          "type": "stat",
+          "datasource": { "type": "prometheus", "uid": "prometheus" },
+          "gridPos": { "x": 0, "y": 0, "w": 6, "h": 4 },
+          "targets": [
+            { "expr": "homelab_wan_failover_active", "refId": "A" }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "mappings": [
+                { "type": "value", "options": { "0": { "text": "FIBER PRIMARY", "color": "green" }, "1": { "text": "FAILOVER (CABLE)", "color": "red" } } }
+              ],
+              "thresholds": { "mode": "absolute", "steps": [{ "color": "green", "value": null }, { "color": "red", "value": 1 }] }
+            }
+          }
+        },
+        {
+          "id": 2,
+          "title": "Fiber (PPPoE) Status",
+          "type": "stat",
+          "datasource": { "type": "prometheus", "uid": "prometheus" },
+          "gridPos": { "x": 6, "y": 0, "w": 6, "h": 4 },
+          "targets": [
+            { "expr": "homelab_wan_gateway_up{wan=\"fiber\"}", "refId": "A" }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "mappings": [
+                { "type": "value", "options": { "0": { "text": "DOWN", "color": "red" }, "1": { "text": "ONLINE", "color": "green" } } }
+              ],
+              "thresholds": { "mode": "absolute", "steps": [{ "color": "red", "value": null }, { "color": "green", "value": 1 }] }
+            }
+          }
+        },
+        {
+          "id": 3,
+          "title": "Cable (Backup) Status",
+          "type": "stat",
+          "datasource": { "type": "prometheus", "uid": "prometheus" },
+          "gridPos": { "x": 12, "y": 0, "w": 6, "h": 4 },
+          "targets": [
+            { "expr": "homelab_wan_gateway_up{wan=\"cable\"}", "refId": "A" }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "mappings": [
+                { "type": "value", "options": { "0": { "text": "DOWN", "color": "red" }, "1": { "text": "ONLINE", "color": "green" } } }
+              ],
+              "thresholds": { "mode": "absolute", "steps": [{ "color": "red", "value": null }, { "color": "green", "value": 1 }] }
+            }
+          }
+        },
+        {
+          "id": 4,
+          "title": "Failover Flaps (24h)",
+          "type": "stat",
+          "datasource": { "type": "prometheus", "uid": "prometheus" },
+          "gridPos": { "x": 18, "y": 0, "w": 6, "h": 4 },
+          "targets": [
+            { "expr": "increase(homelab_wan_failover_transitions_total[24h])", "refId": "A" }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "decimals": 0,
+              "thresholds": { "mode": "absolute", "steps": [{ "color": "green", "value": null }, { "color": "yellow", "value": 1 }, { "color": "red", "value": 3 }] }
+            }
+          }
+        },
+        {
+          "id": 5,
+          "title": "Failover Timeline (0 = Fiber, 1 = Cable Failover)",
+          "type": "state-timeline",
+          "datasource": { "type": "prometheus", "uid": "prometheus" },
+          "gridPos": { "x": 0, "y": 4, "w": 24, "h": 5 },
+          "targets": [
+            { "expr": "homelab_wan_failover_active", "legendFormat": "Active Path", "refId": "A" },
+            { "expr": "1 - homelab_wan_gateway_up{wan=\"fiber\"}", "legendFormat": "Fiber Outage", "refId": "B" }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "mappings": [
+                { "type": "value", "options": { "0": { "text": "OK / Fiber", "color": "green" }, "1": { "text": "FAILOVER / DOWN", "color": "red" } } }
+              ]
+            }
+          }
+        },
+        {
+          "id": 6,
+          "title": "Gateway RTT & Jitter (ms)",
+          "type": "timeseries",
+          "datasource": { "type": "prometheus", "uid": "prometheus" },
+          "gridPos": { "x": 0, "y": 9, "w": 12, "h": 8 },
+          "targets": [
+            { "expr": "homelab_wan_gateway_rtt_ms", "legendFormat": "{{wan}} RTT ({{gateway}})", "refId": "A" },
+            { "expr": "homelab_wan_gateway_rttd_ms", "legendFormat": "{{wan}} Jitter ({{gateway}})", "refId": "B" }
+          ],
+          "fieldConfig": { "defaults": { "unit": "ms" } }
+        },
+        {
+          "id": 7,
+          "title": "Gateway Packet Loss (%)",
+          "type": "timeseries",
+          "datasource": { "type": "prometheus", "uid": "prometheus" },
+          "gridPos": { "x": 12, "y": 9, "w": 12, "h": 8 },
+          "targets": [
+            { "expr": "homelab_wan_gateway_loss_percent", "legendFormat": "{{wan}} Loss ({{gateway}})", "refId": "A" }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "percent",
+              "min": 0,
+              "max": 100,
+              "thresholds": { "mode": "absolute", "steps": [{ "color": "green", "value": null }, { "color": "yellow", "value": 1 }, { "color": "red", "value": 5 }] }
+            }
+          }
+        },
+        {
+          "id": 8,
+          "title": "OPNsense WAN Interface Throughput (bps)",
+          "type": "timeseries",
+          "datasource": { "type": "prometheus", "uid": "prometheus" },
+          "gridPos": { "x": 0, "y": 17, "w": 24, "h": 8 },
+          "targets": [
+            { "expr": "rate(opnsense_interfaces_received_bytes_total{device=~\"igc0|pppoe0\"}[2m]) * 8", "legendFormat": "RX {{device}} ({{interface}})", "refId": "A" },
+            { "expr": "rate(opnsense_interfaces_sent_bytes_total{device=~\"igc0|pppoe0\"}[2m]) * 8", "legendFormat": "TX {{device}} ({{interface}})", "refId": "B" }
+          ],
+          "fieldConfig": { "defaults": { "unit": "bps" } }
+        }
+      ]
+    }

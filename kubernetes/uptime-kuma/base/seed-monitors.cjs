@@ -35,6 +35,24 @@ const monitors = [
   ["MinIO", "https://minio.claffey.cloud:9000/minio/health/live", 3, 5],
   ["MinIO Console", "https://minio.claffey.cloud:30213", 3, 6],
   ["TrueNAS", "https://nas.claffey.cloud/ui/", 3, 7],
+  [
+    "WAN: Fiber (PPPoE)",
+    "http://wan-failover.monitoring.svc.cluster.local:9096/health/fiber",
+    1,
+    5,
+  ],
+  [
+    "WAN: Cable (Backup)",
+    "http://wan-failover.monitoring.svc.cluster.local:9096/health/cable",
+    1,
+    6,
+  ],
+  [
+    "WAN: Primary Active",
+    "http://wan-failover.monitoring.svc.cluster.local:9096/health/primary-active",
+    1,
+    7,
+  ],
   ["GitLab Registry", "https://registry.apps.okd.claffey.cloud", 2, 2, 1],
   [
     "OpenShift Console",

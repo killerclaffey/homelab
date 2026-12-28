@@ -1,0 +1,314 @@
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: opnsense-exporter-credentials
+  namespace: monitoring
+  annotations:
+    argocd.argoproj.io/sync-options: SkipDryRunOnMissingResource=true
+spec:
+  refreshInterval: "1h"
+  secretStoreRef:
+    name: vault
+    kind: ClusterSecretStore
+  target:
+    name: opnsense-exporter-credentials
+    creationPolicy: Owner
+    deletionPolicy: Retain
+  data:
+    - secretKey: api-key
+      remoteRef:
+        key: homelab/opnsense/exporter
+        property: api-key
+    - secretKey: api-secret
+      remoteRef:
+        key: homelab/opnsense/exporter
+        property: api-secret
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: alertmanager-mailu-smtp
+  namespace: monitoring
+  annotations:
+    argocd.argoproj.io/sync-options: SkipDryRunOnMissingResource=true
+spec:
+  refreshInterval: "1h"
+  secretStoreRef:
+    name: vault
+    kind: ClusterSecretStore
+  target:
+    name: alertmanager-mailu-smtp
+    creationPolicy: Owner
+    deletionPolicy: Retain
+  data:
+    - secretKey: smtp-username
+      remoteRef:
+        key: homelab/monitoring/mailu-smtp
+        property: smtp-username
+    - secretKey: smtp-password
+      remoteRef:
+        key: homelab/monitoring/mailu-smtp
+        property: smtp-password
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: wan-failover
+  namespace: monitoring
+  labels:
+    app: wan-failover
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: wan-failover
+  template:
+    metadata:
+      labels:
+        app: wan-failover
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      dnsPolicy: ClusterFirst
+      restartPolicy: Always
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: opnsense-exporter
+          image: ghcr.io/athennamind/opnsense-exporter:0.0.23@sha256:0f799a18fe3d673b7db8f415a4bbc473cf651578dc28856077c50d07524a41f0
+          args:
+            - --opnsense.protocol=https
+            - --opnsense.address=firewall.claffey.cloud:4443
+            - --opnsense.max-concurrent-requests=4
+            - --exporter.disable-arp-table
+            - --exporter.disable-cron-table
+            - --exporter.disable-wireguard
+            - --exporter.disable-unbound
+            - --exporter.disable-openvpn
+            - --exporter.disable-ipsec
+            - --exporter.disable-carp
+            - --exporter.disable-firmware
+            - --exporter.disable-kea-dhcp4
+            - --exporter.disable-kea-dhcp6
+          env:
+            - name: OPS_API_KEY_FILE
+              value: /run/secrets/opnsense/api-key
+            - name: OPS_API_SECRET_FILE
+              value: /run/secrets/opnsense/api-secret
+          ports:
+            - name: opnsense
+              containerPort: 8080
+          readinessProbe:
+            httpGet:
+              path: /metrics
+              port: opnsense
+            initialDelaySeconds: 5
+            periodSeconds: 15
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+            limits:
+              memory: 128Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            privileged: false
+            readOnlyRootFilesystem: true
+            runAsNonRoot: true
+            capabilities:
+              drop: [ALL]
+            seccompProfile:
+              type: RuntimeDefault
+          volumeMounts:
+            - name: opnsense-creds
+              mountPath: /run/secrets/opnsense
+              readOnly: true
+        - name: wan-probe
+          image: registry.access.redhat.com/ubi9/python-312-minimal@sha256:cefb10a01046bcbe82749dac7ec0a3ec94e6795a046ef92b32d5348b804cd5c7
+          command: [python3, -B, /src/probe.py]
+          env:
+            - name: OPNSENSE_URL
+              value: https://firewall.claffey.cloud:4443
+            - name: FIBER_DEVICE
+              value: pppoe0
+            - name: CABLE_DEVICE
+              value: igc0
+            - name: FIBER_GATEWAY
+              value: WAN2_PPPOE
+            - name: CABLE_GATEWAY
+              value: WAN_PERSISTANT
+            - name: POLL_INTERVAL_SECONDS
+              value: "15"
+            - name: LISTEN_PORT
+              value: "9096"
+          ports:
+            - name: probe
+              containerPort: 9096
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: probe
+            initialDelaySeconds: 3
+            periodSeconds: 10
+          resources:
+            requests:
+              cpu: 10m
+              memory: 48Mi
+            limits:
+              memory: 128Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            privileged: false
+            readOnlyRootFilesystem: true
+            runAsNonRoot: true
+            capabilities:
+              drop: [ALL]
+            seccompProfile:
+              type: RuntimeDefault
+          volumeMounts:
+            - name: probe-code
+              mountPath: /src
+              readOnly: true
+            - name: opnsense-creds
+              mountPath: /run/secrets/opnsense
+              readOnly: true
+      volumes:
+        - name: probe-code
+          configMap:
+            name: wan-failover-probe-code
+        - name: opnsense-creds
+          secret:
+            secretName: opnsense-exporter-credentials
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: wan-failover
+  namespace: monitoring
+  labels:
+    app: wan-failover
+spec:
+  selector:
+    app: wan-failover
+  ports:
+    - name: opnsense
+      port: 8080
+      targetPort: opnsense
+    - name: probe
+      port: 9096
+      targetPort: probe
+---
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: wan-failover
+  namespace: monitoring
+spec:
+  selector:
+    matchLabels:
+      app: wan-failover
+  endpoints:
+    - port: opnsense
+      interval: 30s
+      scrapeTimeout: 15s
+    - port: probe
+      interval: 15s
+      scrapeTimeout: 10s
+---
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: wan-failover
+  namespace: monitoring
+  labels:
+    release: prometheus-stack
+spec:
+  groups:
+    - name: homelab.wan-failover
+      rules:
+        - alert: WanFiberDown
+          expr: homelab_wan_gateway_up{wan="fiber"} == 0
+          for: 1m
+          labels:
+            severity: critical
+            wan_failover: "true"
+          annotations:
+            summary: "OPNsense Fiber (PPPoE) gateway is DOWN"
+            description: "Primary fiber interface {{ $labels.device }} (gateway {{ $labels.gateway }}) is reporting status={{ $labels.status }} for over 1m."
+        - alert: WanFailoverActive
+          expr: homelab_wan_failover_active == 1
+          for: 1m
+          labels:
+            severity: critical
+            wan_failover: "true"
+          annotations:
+            summary: "OPNsense WAN failover active — running on backup Cable modem"
+            description: "Outbound internet traffic has failed over from Fiber (pppoe0) to Cable (igc0)."
+        - alert: WanFiberPacketLossHigh
+          expr: homelab_wan_gateway_loss_percent{wan="fiber"} > 2
+          for: 2m
+          labels:
+            severity: warning
+            wan_failover: "true"
+          annotations:
+            summary: "High packet loss on Fiber (PPPoE): {{ $value | printf \"%.1f\" }}%"
+            description: "OPNsense dpinger reports {{ $value | printf \"%.1f\" }}% packet loss on fiber gateway {{ $labels.gateway }} for over 2m."
+        - alert: WanFiberLatencyHigh
+          expr: homelab_wan_gateway_rtt_ms{wan="fiber"} > 50
+          for: 3m
+          labels:
+            severity: warning
+            wan_failover: "true"
+          annotations:
+            summary: "High latency on Fiber (PPPoE): {{ $value | printf \"%.1f\" }}ms"
+            description: "OPNsense dpinger reports {{ $value | printf \"%.1f\" }}ms RTT on fiber gateway {{ $labels.gateway }} for over 3m."
+        - alert: WanFlapping
+          expr: increase(homelab_wan_failover_transitions_total[1h]) >= 3
+          for: 1m
+          labels:
+            severity: warning
+            wan_failover: "true"
+          annotations:
+            summary: "OPNsense WAN is flapping ({{ $value | printf \"%.0f\" }} transitions in 1h)"
+            description: "Active egress WAN has switched {{ $value | printf \"%.0f\" }} times in the last hour."
+        - alert: WanCableDown
+          expr: homelab_wan_gateway_up{wan="cable"} == 0
+          for: 2m
+          labels:
+            severity: warning
+            wan_failover: "true"
+          annotations:
+            summary: "Backup Cable modem gateway (igc0) is DOWN"
+            description: "Failover cable gateway {{ $labels.gateway }} is down — no WAN redundancy available."
+---
+apiVersion: monitoring.coreos.com/v1beta1
+kind: AlertmanagerConfig
+metadata:
+  name: wan-failover-mailu
+  namespace: monitoring
+spec:
+  route:
+    receiver: mailu-wan-alerts
+    groupBy: ["alertname", "wan"]
+    groupWait: 30s
+    groupInterval: 5m
+    repeatInterval: 4h
+    matchers:
+      - name: wan_failover
+        value: "true"
+  receivers:
+    - name: mailu-wan-alerts
+      emailConfigs:
+        - to: admin@claffey.cloud
+          from: alerts@claffey.cloud
+          smarthost: mailu-front-external.mailu.svc.cluster.local:587
+          authUsername: alerts@claffey.cloud
+          authPassword:
+            name: alertmanager-mailu-smtp
+            key: smtp-password
+          requireTLS: true
+          sendResolved: true
+          tlsConfig:
+            serverName: mail.claffey.cloud
