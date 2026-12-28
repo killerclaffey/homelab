@@ -1,0 +1,130 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: timely-service
+  namespace: bikely
+  annotations:
+    argocd.argoproj.io/sync-wave: "3"
+  labels:
+    app: timely-service
+    app.kubernetes.io/managed-by: kustomize
+    app.kubernetes.io/name: bikely
+    app.kubernetes.io/part-of: ly-platform
+    deployment: okd
+    environment: production
+spec:
+  progressDeadlineSeconds: 600
+  replicas: 1
+  revisionHistoryLimit: 10
+  selector:
+    matchLabels:
+      app: timely-service
+      app.kubernetes.io/managed-by: kustomize
+      app.kubernetes.io/name: bikely
+      deployment: okd
+      environment: production
+  strategy:
+    rollingUpdate:
+      maxSurge: 25%
+      maxUnavailable: 25%
+    type: RollingUpdate
+  template:
+    metadata:
+      labels:
+        app: timely-service
+        app.kubernetes.io/managed-by: kustomize
+        app.kubernetes.io/name: bikely
+        app.kubernetes.io/part-of: ly-platform
+        deployment: okd
+        environment: production
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+      - name: timely
+        image: image-registry.openshift-image-registry.svc:5000/bikely/timely-service:v1
+        imagePullPolicy: Always
+        ports:
+        - name: http
+          containerPort: 4108
+          protocol: TCP
+        env:
+        - name: NODE_ENV
+          value: production
+        - name: TIMELY_PORT
+          value: "4108"
+        - name: PORT
+          value: "4108"
+        - name: HOME
+          value: /tmp
+        - name: LEGACY_HMAC_FALLBACK
+          value: "true"
+        - name: TIMELY_SETTINGS_URL
+          value: http://bikely-backend-service:4000
+        - name: TIMELY_REQUIRE_ENTITLEMENT
+          value: "true"
+        - name: CORS_ORIGINS
+          value: https://bikely.pro
+        - name: DATABASE_URL
+          valueFrom:
+            secretKeyRef:
+              name: timely-db-secret
+              key: DATABASE_URL
+        - name: JWT_SECRET
+          valueFrom:
+            secretKeyRef:
+              name: bikely-secrets
+              key: JWT_SECRET
+        - name: LY_SERVICE_TOKEN
+          valueFrom:
+            secretKeyRef:
+              name: bikely-secrets
+              key: LY_SERVICE_TOKEN
+        volumeMounts:
+        - name: tmp
+          mountPath: /tmp
+        readinessProbe:
+          httpGet:
+            path: /api/health
+            port: http
+          initialDelaySeconds: 5
+          periodSeconds: 10
+          timeoutSeconds: 3
+          failureThreshold: 3
+        livenessProbe:
+          httpGet:
+            path: /api/health
+            port: http
+          initialDelaySeconds: 15
+          periodSeconds: 20
+          timeoutSeconds: 3
+          failureThreshold: 3
+        securityContext:
+          runAsNonRoot: true
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop:
+            - ALL
+          seccompProfile:
+            type: RuntimeDefault
+        resources:
+          requests:
+            cpu: 50m
+            memory: 128Mi
+          limits:
+            cpu: 500m
+            memory: 384Mi
+        terminationMessagePath: /dev/termination-log
+        terminationMessagePolicy: File
+      volumes:
+      - name: tmp
+        emptyDir:
+          sizeLimit: 64Mi
+      dnsPolicy: ClusterFirst
+      restartPolicy: Always
+      schedulerName: default-scheduler
+      terminationGracePeriodSeconds: 30

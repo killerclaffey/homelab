@@ -1,0 +1,23 @@
+apiVersion: route.openshift.io/v1
+kind: Route
+metadata:
+  name: bikely-timely-api
+  namespace: bikely
+  labels:
+    app: timely-service
+    app.kubernetes.io/part-of: ly-platform
+    deployment: okd
+    environment: production
+spec:
+  host: bikely.pro
+  path: /api/timely
+  port:
+    targetPort: 4108
+  tls:
+    insecureEdgeTerminationPolicy: Redirect
+    termination: edge
+  to:
+    kind: Service
+    name: timely-service
+    weight: 100
+  wildcardPolicy: None

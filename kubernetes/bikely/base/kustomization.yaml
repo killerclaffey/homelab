@@ -18,6 +18,10 @@ resources:
   - deployment-ly-os-service.yaml
   - service-ly-os-service.yaml
   - route-bikely-ly-os-api.yaml
+  - database-timely-db.yaml
+  - deployment-timely-service.yaml
+  - service-timely-service.yaml
+  - route-bikely-timely-api.yaml
   - namespace.yaml
   - pvc-bikely-tiles-pvc-yaml
   - route-bikely-backend-yaml
