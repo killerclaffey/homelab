@@ -27,28 +27,88 @@ spec:
 apiVersion: external-secrets.io/v1
 kind: ExternalSecret
 metadata:
-  name: alertmanager-mailu-smtp
+  name: alertmanager-wan-failover-config
   namespace: monitoring
   annotations:
     argocd.argoproj.io/sync-options: SkipDryRunOnMissingResource=true
 spec:
-  refreshInterval: "1h"
+  refreshInterval: "15m"
   secretStoreRef:
     name: vault
     kind: ClusterSecretStore
   target:
-    name: alertmanager-mailu-smtp
-    creationPolicy: Owner
+    name: alertmanager-prometheus-stack-kube-prom-alertmanager
+    creationPolicy: Merge
     deletionPolicy: Retain
+    template:
+      engineVersion: v2
+      data:
+        alertmanager.yaml: |
+          global:
+            resolve_timeout: 5m
+          inhibit_rules:
+          - equal:
+            - namespace
+            - alertname
+            source_matchers:
+            - severity = critical
+            target_matchers:
+            - severity =~ warning|info
+          - equal:
+            - namespace
+            - alertname
+            source_matchers:
+            - severity = warning
+            target_matchers:
+            - severity = info
+          - equal:
+            - namespace
+            source_matchers:
+            - alertname = InfoInhibitor
+            target_matchers:
+            - severity = info
+          - target_matchers:
+            - alertname = InfoInhibitor
+          receivers:
+          - name: "null"
+          - name: mailu-wan-alerts
+            email_configs:
+            - to: "{{ .alertTo }}"
+              from: "{{ .alertFrom }}"
+              smarthost: mailu-smtp.mailu.svc.cluster.local:25
+              require_tls: false
+              send_resolved: true
+          route:
+            group_by:
+            - namespace
+            group_interval: 5m
+            group_wait: 30s
+            receiver: "null"
+            repeat_interval: 12h
+            routes:
+            - matchers:
+              - alertname = "Watchdog"
+              receiver: "null"
+            - matchers:
+              - wan_failover = "true"
+              group_by:
+              - alertname
+              - wan
+              group_wait: 30s
+              group_interval: 5m
+              repeat_interval: 4h
+              receiver: mailu-wan-alerts
+          templates:
+          - /etc/alertmanager/config/*.tmpl
   data:
-    - secretKey: smtp-username
+    - secretKey: alertFrom
       remoteRef:
         key: homelab/monitoring/mailu-smtp
-        property: smtp-username
-    - secretKey: smtp-password
+        property: alert-from
+    - secretKey: alertTo
       remoteRef:
         key: homelab/monitoring/mailu-smtp
-        property: smtp-password
+        property: alert-to
 ---
 apiVersion: apps/v1
 kind: Deployment
@@ -289,27 +349,3 @@ spec:
           annotations:
             summary: "Backup Cable modem gateway (igc0) is DOWN"
             description: "Failover cable gateway {{ $labels.gateway }} is down — no WAN redundancy available."
----
-apiVersion: monitoring.coreos.com/v1beta1
-kind: AlertmanagerConfig
-metadata:
-  name: wan-failover-mailu
-  namespace: monitoring
-spec:
-  route:
-    receiver: mailu-wan-alerts
-    groupBy: ["alertname", "wan"]
-    groupWait: 30s
-    groupInterval: 5m
-    repeatInterval: 4h
-    matchers:
-      - name: wan_failover
-        value: "true"
-  receivers:
-    - name: mailu-wan-alerts
-      emailConfigs:
-        - to: admin@claffey.cloud
-          from: alerts@claffey.cloud
-          smarthost: mailu-smtp.mailu.svc.cluster.local:25
-          requireTLS: false
-          sendResolved: true

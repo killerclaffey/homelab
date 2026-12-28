@@ -4,7 +4,7 @@
 # Purpose: Verify a read-only OPNsense API key against https://firewall.claffey.cloud:4443
 #          and seed HashiCorp Vault with:
 #            1. secret/homelab/opnsense/exporter    (api-key, api-secret)
-#            2. secret/homelab/monitoring/mailu-smtp (smtp-username, smtp-password)
+#            2. secret/homelab/monitoring/mailu-smtp (alert-from, alert-to, smtp-username, smtp-password)
 # Usage:
 #   ./scripts/setup-vault-opnsense-monitoring.sh
 #   ./scripts/setup-vault-opnsense-monitoring.sh --opnsense-only
@@ -14,7 +14,6 @@
 set -euo pipefail
 
 OPNSENSE_URL="${OPNSENSE_URL:-https://firewall.claffey.cloud:4443}"
-DEFAULT_SMTP_USER="${DEFAULT_SMTP_USER:-admin@claffey.cloud}"
 
 DO_OPNSENSE=true
 DO_SMTP=true
@@ -126,12 +125,20 @@ fi
 
 if [[ "${DO_SMTP}" = true ]]; then
   echo ""
-  echo "Mailu SMTP credentials for Alertmanager failover emails"
+  echo "Mailu alert email addresses & SMTP credentials for Alertmanager"
   echo "------------------------------------------------------------------"
+  ALERT_FROM="${ALERT_FROM_EMAIL:-}"
+  if [[ -z "${ALERT_FROM}" ]]; then
+    read -rp "Enter Alert Sender Email (alert-from): " ALERT_FROM
+  fi
+  ALERT_TO="${ALERT_TO_EMAIL:-}"
+  if [[ -z "${ALERT_TO}" ]]; then
+    read -rp "Enter Alert Recipient Email (alert-to): " ALERT_TO
+  fi
   SMTP_USER="${MAILU_SMTP_USER:-}"
   if [[ -z "${SMTP_USER}" ]]; then
-    read -rp "Enter Mailu SMTP Username [${DEFAULT_SMTP_USER}]: " INPUT_SMTP_USER
-    SMTP_USER="${INPUT_SMTP_USER:-${DEFAULT_SMTP_USER}}"
+    read -rp "Enter Mailu SMTP Username [${ALERT_FROM}]: " INPUT_SMTP_USER
+    SMTP_USER="${INPUT_SMTP_USER:-${ALERT_FROM}}"
   fi
   SMTP_PASS="${MAILU_SMTP_PASSWORD:-}"
   if [[ -z "${SMTP_PASS}" ]]; then
@@ -140,7 +147,21 @@ if [[ "${DO_SMTP}" = true ]]; then
   fi
 
   echo "Seeding Vault path secret/homelab/monitoring/mailu-smtp..."
-  seed_vault_kv "secret/homelab/monitoring/mailu-smtp" "smtp-username" "${SMTP_USER}" "smtp-password" "${SMTP_PASS}"
+  payload_file="${TMPDIR_WORK}/mailu-payload.json"
+  (
+    umask 077
+    ALERT_FROM="${ALERT_FROM}" ALERT_TO="${ALERT_TO}" SMTP_USER="${SMTP_USER}" SMTP_PASS="${SMTP_PASS}" python3 - <<'PY' > "${payload_file}"
+import json, os
+print(json.dumps({
+    "alert-from": os.environ["ALERT_FROM"],
+    "alert-to": os.environ["ALERT_TO"],
+    "smtp-username": os.environ["SMTP_USER"],
+    "smtp-password": os.environ["SMTP_PASS"],
+}))
+PY
+  )
+  oc exec -i -n vault vault-0 -c vault -- env VAULT_ADDR="http://127.0.0.1:8200" VAULT_TOKEN="${VAULT_TOKEN}" \
+    vault kv put "secret/homelab/monitoring/mailu-smtp" - < "${payload_file}"
 fi
 
 echo ""
