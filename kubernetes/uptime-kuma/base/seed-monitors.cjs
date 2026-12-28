@@ -33,6 +33,8 @@ const monitors = [
   ["Prometheus", "https://prometheus.apps.okd.claffey.cloud", 3, 2, 1],
   ["Alertmanager", "https://alertmanager.apps.okd.claffey.cloud", 3, 3, 1],
   ["MinIO", "https://minio.claffey.cloud:9000/minio/health/live", 3, 5],
+  ["MinIO Console", "https://minio.claffey.cloud:30213", 3, 6],
+  ["TrueNAS", "https://nas.claffey.cloud/ui/", 3, 7],
   ["GitLab Registry", "https://registry.apps.okd.claffey.cloud", 2, 2, 1],
   [
     "OpenShift Console",
@@ -42,6 +44,12 @@ const monitors = [
     1,
   ],
   ["Vault", "https://vault.apps.okd.claffey.cloud/v1/sys/health", 3, 4, 1],
+];
+// Name, hostname, port, group, weight.
+const tcpMonitors = [
+  ["TrueNAS NFS", "10.0.20.2", 2049, 3, 8],
+  ["TrueNAS iSCSI", "10.0.20.2", 3260, 3, 9],
+  ["TrueNAS NVMe-oF", "10.0.20.2", 4420, 3, 10],
 ];
 
 async function seed(db) {
@@ -111,8 +119,37 @@ async function seed(db) {
         );
       }
     }
+    for (const [name, hostname, port, group, weight] of tcpMonitors) {
+      const [rows] = await db.execute(
+        "SELECT id FROM monitor WHERE name=? AND user_id=1",
+        [name],
+      );
+      let id = rows[0]?.id;
+      if (id) {
+        await db.execute(
+          "UPDATE monitor SET type='port',hostname=?,port=?,url=NULL,`interval`=60 WHERE id=?",
+          [hostname, port, id],
+        );
+      } else {
+        const [insert] = await db.execute(
+          "INSERT INTO monitor (hostname,port,name,active,`interval`,type,user_id) VALUES (?,?,?,1,60,'port',1)",
+          [hostname, port, name],
+        );
+        id = insert.insertId;
+      }
+      if (group) {
+        await db.execute(
+          "DELETE FROM monitor_group WHERE monitor_id=? AND group_id BETWEEN 1 AND 5",
+          [id],
+        );
+        await db.execute(
+          "INSERT INTO monitor_group (monitor_id,group_id,weight) VALUES (?,?,?)",
+          [id, group, weight],
+        );
+      }
+    }
     await db.commit();
-    console.log("Seeded", monitors.length, "monitors");
+    console.log("Seeded", monitors.length + tcpMonitors.length, "monitors");
     return true;
   } catch (error) {
     await db.rollback();
