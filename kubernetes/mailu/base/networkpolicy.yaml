@@ -118,6 +118,16 @@ spec:
           port: 25
         - protocol: TCP
           port: 10025
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: monitoring
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: alertmanager
+      ports:
+        - protocol: TCP
+          port: 25
 ---
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
