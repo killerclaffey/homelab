@@ -12,6 +12,10 @@ resources:
   - deployment-ly-os-service.yaml
   - service-ly-os-service.yaml
   - route-bikely-dev-ly-os-api.yaml
+  - database-wakely-db.yaml
+  - deployment-wakely-service.yaml
+  - service-wakely-service.yaml
+  - route-bikely-dev-wakely-api.yaml
   - cluster-postgres.yaml
   - external-secret-cnpg-minio.yaml
   - objectstore-bikely-backups.yaml

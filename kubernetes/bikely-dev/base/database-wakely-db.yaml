@@ -1,0 +1,16 @@
+apiVersion: postgresql.cnpg.io/v1
+kind: Database
+metadata:
+  name: wakely-db
+  namespace: bikely-dev
+  annotations:
+    argocd.argoproj.io/sync-wave: "2"
+  labels:
+    app.kubernetes.io/instance: bikely-dev
+    app.kubernetes.io/name: wakely-db
+spec:
+  name: wakely_db
+  owner: fitness_user
+  cluster:
+    name: bikely-db
+  databaseReclaimPolicy: retain
