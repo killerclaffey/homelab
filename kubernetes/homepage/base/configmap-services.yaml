@@ -52,6 +52,10 @@ data:
             icon: sh-prometheus
             href: https://prometheus.apps.okd.claffey.cloud
             description: Metrics & Monitoring
+        - Alerts Dashboard:
+            icon: mdi-bell-alert
+            href: https://alerts.apps.okd.claffey.cloud
+            description: Karma Alertmanager Dashboard
         - Alertmanager:
             icon: sh-prometheus
             href: https://alertmanager.apps.okd.claffey.cloud

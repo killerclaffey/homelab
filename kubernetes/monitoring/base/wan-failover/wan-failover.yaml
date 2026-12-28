@@ -78,6 +78,9 @@ spec:
               smarthost: mailu-smtp.mailu.svc.cluster.local:25
               require_tls: false
               send_resolved: true
+              headers:
+                Subject: '{{ "{{" }} template "homelab.email.subject" . {{ "}}" }}'
+              html: '{{ "{{" }} template "homelab.email.html" . {{ "}}" }}'
           route:
             group_by:
             - namespace
@@ -100,6 +103,7 @@ spec:
               receiver: mailu-wan-alerts
           templates:
           - /etc/alertmanager/config/*.tmpl
+          - /etc/alertmanager/configmaps/alertmanager-email-templates/*.tmpl
   data:
     - secretKey: alertFrom
       remoteRef:

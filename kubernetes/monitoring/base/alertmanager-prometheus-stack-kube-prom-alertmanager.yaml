@@ -35,6 +35,8 @@ spec:
   alertmanagerConfigNamespaceSelector: {}
   alertmanagerConfigSelector: {}
   automountServiceAccountToken: true
+  configMaps:
+    - alertmanager-email-templates
   externalUrl: https://alertmanager.apps.okd.claffey.cloud
   image: quay.io/prometheus/alertmanager:v0.35.1@sha256:03d4e362b9948eee910802ddac55f9175b320862a2de1fdef5206c3213875a09
   imagePullPolicy: IfNotPresent

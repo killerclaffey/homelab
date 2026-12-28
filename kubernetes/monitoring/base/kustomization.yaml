@@ -56,3 +56,4 @@ resources:
   - velero-daily.yaml
   - security-audit
   - wan-failover
+  - karma

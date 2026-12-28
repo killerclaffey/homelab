@@ -1,0 +1,226 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: karma-config
+  namespace: monitoring
+data:
+  karma.yaml: |
+    alertmanager:
+      interval: 15s
+      servers:
+        - name: okd-homelab
+          uri: http://prometheus-stack-kube-prom-alertmanager.monitoring.svc.cluster.local:9093
+          timeout: 10s
+          proxy: true
+    annotations:
+      default:
+        hidden: false
+      order:
+        - summary
+        - description
+        - dashboard_url
+    filters:
+      default:
+        - "@state=active"
+        - "alertname!=Watchdog"
+    labels:
+      color:
+        static:
+          - severity
+          - wan
+        unique:
+          - alertname
+          - namespace
+          - job
+    listen:
+      address: "0.0.0.0"
+      port: 8080
+    ui:
+      refresh: 15s
+      theme: dark
+      colorTitlebar: true
+      minimalGroupWidth: 420
+      multiGridLabel: namespace
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: alertmanager-email-templates
+  namespace: monitoring
+data:
+  homelab.tmpl: |
+    {{ define "homelab.email.subject" -}}
+    [{{ .Status | toUpper }}{{ if eq .Status "firing" }}:{{ .Alerts.Firing | len }}{{ end }}] {{ .CommonLabels.alertname }}{{ with .CommonAnnotations.summary }} — {{ . }}{{ end }}
+    {{- end }}
+
+    {{ define "homelab.email.html" -}}
+    <!DOCTYPE html>
+    <html>
+    <head><meta charset="utf-8"></head>
+    <body style="margin:0;padding:24px;background:#0f172a;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;color:#e2e8f0;">
+      <div style="max-width:640px;margin:0 auto;background:#1e293b;border:1px solid #334155;border-radius:12px;overflow:hidden;">
+        <div style="padding:18px 24px;background:{{ if eq .Status "firing" }}#991b1b{{ else }}#166534{{ end }};color:#ffffff;">
+          <div style="font-size:12px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;opacity:0.9;">
+            Homelab Alertmanager • {{ .Status | toUpper }}
+          </div>
+          <div style="font-size:20px;font-weight:700;margin-top:4px;">
+            {{ .CommonLabels.alertname }}
+          </div>
+        </div>
+        <div style="padding:20px 24px;">
+          <div style="margin-bottom:20px;">
+            <a href="https://alerts.apps.okd.claffey.cloud" style="display:inline-block;padding:10px 16px;background:#3b82f6;color:#ffffff;text-decoration:none;border-radius:8px;font-weight:600;font-size:14px;margin-right:8px;margin-bottom:8px;">Open Alerts Dashboard (Karma)</a>
+            {{ if .CommonAnnotations.dashboard_url -}}
+            <a href="{{ .CommonAnnotations.dashboard_url }}" style="display:inline-block;padding:10px 16px;background:#0f766e;color:#ffffff;text-decoration:none;border-radius:8px;font-weight:600;font-size:14px;margin-right:8px;margin-bottom:8px;">Open Grafana Dashboard</a>
+            {{- end }}
+          </div>
+
+          {{ if gt (len .Alerts.Firing) 0 -}}
+          <div style="font-size:12px;font-weight:700;color:#fca5a5;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:10px;">
+            Firing ({{ len .Alerts.Firing }})
+          </div>
+          {{ range .Alerts.Firing -}}
+          <div style="background:#0f172a;border:1px solid #475569;border-left:4px solid #ef4444;border-radius:8px;padding:14px 16px;margin-bottom:12px;">
+            {{ with .Annotations.summary }}<div style="font-weight:700;font-size:15px;color:#f8fafc;margin-bottom:6px;">{{ . }}</div>{{ end }}
+            {{ with .Annotations.description }}<div style="font-size:14px;color:#cbd5e1;line-height:1.5;margin-bottom:10px;">{{ . }}</div>{{ end }}
+            <div style="font-size:12px;color:#94a3b8;margin-bottom:8px;">
+              <strong>Severity:</strong> {{ .Labels.severity }}
+              {{ with .Labels.wan }} &nbsp;|&nbsp; <strong>WAN:</strong> {{ . }}{{ end }}
+              {{ with .Labels.gateway }} &nbsp;|&nbsp; <strong>Gateway:</strong> {{ . }}{{ end }}
+              {{ with .Labels.device }} &nbsp;|&nbsp; <strong>Device:</strong> {{ . }}{{ end }}
+            </div>
+            <div style="font-size:12px;">
+              <a href="{{ .GeneratorURL }}" style="color:#60a5fa;text-decoration:none;">View Query in Prometheus &rarr;</a>
+            </div>
+          </div>
+          {{ end -}}
+          {{- end }}
+
+          {{ if gt (len .Alerts.Resolved) 0 -}}
+          <div style="font-size:12px;font-weight:700;color:#86efac;text-transform:uppercase;letter-spacing:0.06em;margin:16px 0 10px;">
+            Resolved ({{ len .Alerts.Resolved }})
+          </div>
+          {{ range .Alerts.Resolved -}}
+          <div style="background:#0f172a;border:1px solid #334155;border-left:4px solid #22c55e;border-radius:8px;padding:12px 16px;margin-bottom:10px;">
+            {{ with .Annotations.summary }}<div style="font-weight:600;font-size:14px;color:#f8fafc;margin-bottom:4px;">{{ . }}</div>{{ end }}
+            {{ with .Annotations.description }}<div style="font-size:13px;color:#94a3b8;">{{ . }}</div>{{ end }}
+          </div>
+          {{ end -}}
+          {{- end }}
+        </div>
+        <div style="padding:12px 24px;background:#0f172a;border-top:1px solid #334155;font-size:12px;color:#64748b;">
+          OKD Homelab Monitoring &nbsp;•&nbsp;
+          <a href="https://alerts.apps.okd.claffey.cloud" style="color:#94a3b8;text-decoration:none;">Karma</a> &nbsp;•&nbsp;
+          <a href="https://grafana.apps.okd.claffey.cloud" style="color:#94a3b8;text-decoration:none;">Grafana</a> &nbsp;•&nbsp;
+          <a href="https://prometheus.apps.okd.claffey.cloud" style="color:#94a3b8;text-decoration:none;">Prometheus</a>
+        </div>
+      </div>
+    </body>
+    </html>
+    {{- end }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: karma
+  namespace: monitoring
+  labels:
+    app: karma
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: karma
+  template:
+    metadata:
+      labels:
+        app: karma
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      dnsPolicy: ClusterFirst
+      restartPolicy: Always
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: karma
+          image: ghcr.io/prymitive/karma:v0.134@sha256:479c7bfad3c176b9c35c5a48c2ad8fa72d748f204314daff748fb51488f043da
+          env:
+            - name: CONFIG_FILE
+              value: /etc/karma/karma.yaml
+          ports:
+            - name: http
+              containerPort: 8080
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 3
+            periodSeconds: 15
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 10
+            periodSeconds: 30
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+            limits:
+              memory: 128Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            privileged: false
+            readOnlyRootFilesystem: true
+            runAsNonRoot: true
+            capabilities:
+              drop: [ALL]
+            seccompProfile:
+              type: RuntimeDefault
+          volumeMounts:
+            - name: config
+              mountPath: /etc/karma
+              readOnly: true
+      volumes:
+        - name: config
+          configMap:
+            name: karma-config
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: karma
+  namespace: monitoring
+  labels:
+    app: karma
+spec:
+  selector:
+    app: karma
+  ports:
+    - name: http
+      port: 8080
+      targetPort: http
+---
+apiVersion: route.openshift.io/v1
+kind: Route
+metadata:
+  name: karma
+  namespace: monitoring
+  labels:
+    app: karma
+    self-monitor: "true"
+spec:
+  host: alerts.apps.okd.claffey.cloud
+  port:
+    targetPort: http
+  tls:
+    insecureEdgeTerminationPolicy: Redirect
+    termination: edge
+  to:
+    kind: Service
+    name: karma
+    weight: 100
+  wildcardPolicy: None
