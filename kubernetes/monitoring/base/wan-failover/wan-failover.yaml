@@ -90,9 +90,11 @@ spec:
             - --exporter.disable-ipsec
             - --exporter.disable-carp
             - --exporter.disable-firmware
-            - --exporter.disable-kea-dhcp4
-            - --exporter.disable-kea-dhcp6
           env:
+            - name: OPNSENSE_EXPORTER_DISABLE_KEADHCPV4
+              value: "true"
+            - name: OPNSENSE_EXPORTER_DISABLE_KEADHCPV6
+              value: "true"
             - name: OPS_API_KEY_FILE
               value: /run/secrets/opnsense/api-key
             - name: OPS_API_SECRET_FILE
@@ -303,7 +305,7 @@ spec:
       emailConfigs:
         - to: admin@claffey.cloud
           from: alerts@claffey.cloud
-          smarthost: mailu-front-external.mailu.svc.cluster.local:587
+          smarthost: mailu-front-external.mailu.svc.cluster.local:465
           authUsername: alerts@claffey.cloud
           authPassword:
             name: alertmanager-mailu-smtp
