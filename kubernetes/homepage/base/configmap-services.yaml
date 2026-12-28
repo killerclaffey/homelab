@@ -31,10 +31,6 @@ data:
             icon: si-docker
             href: https://registry.apps.okd.claffey.cloud
             description: Container Image Registry
-        - GitLab MinIO Console:
-            icon: sh-minio
-            href: https://minio.apps.okd.claffey.cloud
-            description: Object Storage Management
         - MinIO TrueNAS:
             icon: sh-minio
             href: https://minio.claffey.cloud:30213
