@@ -38,7 +38,7 @@ gitleaks:
 gitops-ci:
   stage: test
   image:
-    name: registry.apps.okd.claffey.cloud/rclaffey/homelab/k8s-gitops-ci:latest
+    name: registry.apps.okd.claffey.cloud/rclaffey/homelab/k8s-gitops-ci:0.66.7@sha256:097e7151ffc9dd8de02bd2c1fee8718a89280548c2813b68c527b9333b9c7bbe
     entrypoint: [""]
   variables:
     GIT_DEPTH: 0
@@ -58,7 +58,7 @@ gitops-ci:
         git config --global credential.helper '!f() { echo username=gitlab-ci-token; echo "password=${CI_JOB_TOKEN}"; }; f'
         set -- --comment --forge gitlab --url "$CI_PROJECT_URL" --pr "$CI_MERGE_REQUEST_IID"
       fi
-      k8s-gitops-ci pipeline --assume-openshift --target-branch "$BASE" "$@"
+      k8s-gitops-ci pipeline --assume-openshift --verbose --target-branch "$BASE" "$@"
   rules:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
@@ -66,7 +66,7 @@ gitops-ci:
 render-images:
   stage: test
   image:
-    name: registry.apps.okd.claffey.cloud/rclaffey/homelab/k8s-gitops-ci:latest
+    name: registry.apps.okd.claffey.cloud/rclaffey/homelab/k8s-gitops-ci:0.66.7@sha256:097e7151ffc9dd8de02bd2c1fee8718a89280548c2813b68c527b9333b9c7bbe
     entrypoint: [""]
   variables:
     GIT_DEPTH: 0

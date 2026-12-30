@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
     inputs:
       pr:
-        description: 'PR number to validate (optional)'
+        description: "PR number to validate (optional)"
         required: false
         type: string
 
@@ -18,7 +18,7 @@ jobs:
     name: GitOps CI
     runs-on: ubuntu-latest
     container:
-      image: ghcr.io/killerclaffey/arty-k8s-gitops-ci:latest
+      image: ghcr.io/killerclaffey/arty-k8s-gitops-ci:0.66.7@sha256:097e7151ffc9dd8de02bd2c1fee8718a89280548c2813b68c527b9333b9c7bbe
       credentials:
         username: ${{ github.actor }}
         password: ${{ secrets.GITHUB_TOKEN }}
@@ -38,10 +38,29 @@ jobs:
 
       - name: Run GitOps CI
         env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          EVENT_NAME: ${{ github.event_name }}
+          PR_NUMBER: ${{ github.event.pull_request.number || inputs.pr }}
+          BEFORE_SHA: ${{ github.event.before }}
+          REPO_URL: https://github.com/${{ github.repository }}
         run: |
-          EXTRA_ARGS=""
-          if [ -n "${{ inputs.pr }}" ]; then
-            EXTRA_ARGS="--pr=${{ inputs.pr }}"
+          if [ -n "$PR_NUMBER" ]; then
+            k8s-gitops-ci pipeline \
+              --assume-openshift \
+              --verbose \
+              --url "$REPO_URL" \
+              --pr "$PR_NUMBER" \
+              --comment
+          else
+            BASE="$BEFORE_SHA"
+            if [ -z "$BASE" ] || [ "$BASE" = "0000000000000000000000000000000000000000" ] \
+               || ! git cat-file -e "${BASE}^{commit}" 2>/dev/null; then
+              BASE="$(git rev-parse HEAD~1)"
+            fi
+            echo "Diff base: $BASE"
+            k8s-gitops-ci pipeline \
+              --assume-openshift \
+              --verbose \
+              --target-branch "$BASE"
           fi
-          k8s-gitops-ci pipeline --assume-openshift --comment $EXTRA_ARGS
