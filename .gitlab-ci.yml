@@ -38,7 +38,7 @@ gitleaks:
 gitops-ci:
   stage: test
   image:
-    name: registry.apps.okd.claffey.cloud/rclaffey/homelab/k8s-gitops-ci:main@sha256:cd944b92093aef7301b389a93fa223f852b2a208b0e22ba64f1369c7c07527a1
+    name: registry.apps.okd.claffey.cloud/rclaffey/homelab/k8s-gitops-ci:main@sha256:6e37677483c26c97229b1bb407024862b3c0ed2ed6a95cdce081779311ebae1f
     entrypoint: [""]
   variables:
     GIT_DEPTH: 0
@@ -66,7 +66,7 @@ gitops-ci:
 render-images:
   stage: test
   image:
-    name: registry.apps.okd.claffey.cloud/rclaffey/homelab/k8s-gitops-ci:main@sha256:cd944b92093aef7301b389a93fa223f852b2a208b0e22ba64f1369c7c07527a1
+    name: registry.apps.okd.claffey.cloud/rclaffey/homelab/k8s-gitops-ci:main@sha256:6e37677483c26c97229b1bb407024862b3c0ed2ed6a95cdce081779311ebae1f
     entrypoint: [""]
   variables:
     GIT_DEPTH: 0
