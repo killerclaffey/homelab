@@ -23,7 +23,7 @@ history are a permanent leak risk. Follow these rules without exception.**
    apiKey: "3-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
 
    # GOOD — do this:
-   apiKey: "REPLACE_ME"  # Apply with: oc create secret generic ... --from-literal=apiKey=<value>
+   apiKey: "REPLACE_ME" # Apply with: oc create secret generic ... --from-literal=apiKey=<value>
    ```
 
 3. **Secrets live on the cluster only.** Apply them with `oc apply` or `kubectl apply`
@@ -91,10 +91,61 @@ okd-cluster/         OKD cluster install docs (NO kubeconfig files here)
 
 ## ⚠️ Known Gotchas
 
-| Area | Gotcha |
-| ------ | -------- |
-| `truenas-csi` | Must use `--mode=controller` / `--mode=node` explicit flags or nodes deadlock on upgrade |
-| Image Registry | Uses MinIO S3 backend (`minio.claffey.cloud:9000`) with trusted CA bundle |
-| ArgoCD OCI Helm | Register OCI repo via a `Secret` with `enableOCI: "true"` in the `argocd` namespace |
-| TrueNAS API | REST API is being removed in TrueNAS 26 — prefer WebSocket-based drivers (`tns-csi`) |
-| OKD upgrades | CVO stalls if Image Registry is `Degraded` — always check registry health post-upgrade |
+| Area            | Gotcha                                                                                   |
+| --------------- | ---------------------------------------------------------------------------------------- |
+| `truenas-csi`   | Must use `--mode=controller` / `--mode=node` explicit flags or nodes deadlock on upgrade |
+| Image Registry  | Uses MinIO S3 backend (`minio.claffey.cloud:9000`) with trusted CA bundle                |
+| ArgoCD OCI Helm | Register OCI repo via a `Secret` with `enableOCI: "true"` in the `argocd` namespace      |
+| TrueNAS API     | REST API is being removed in TrueNAS 26 — prefer WebSocket-based drivers (`tns-csi`)     |
+| OKD upgrades    | CVO stalls if Image Registry is `Degraded` — always check registry health post-upgrade   |
+
+---
+
+## 🧪 CI & Kubernetes JSON Schema Validation (`k8s-gitops-ci`)
+
+Both local GitLab (`.gitlab-ci.yml`) and GitHub Actions (`.github/workflows/gitops-ci.yml`) run `k8s-gitops-ci` against every MR/PR and push to `main`.
+
+- **Rendered and raw Kubeconform checks are blocking** (since `v0.66.7`). Every CRD used in `kubernetes/` must have a matching JSON schema embedded in the `k8s-gitops-ci` image.
+- **Schema catalog repo:** `/home/rclaffey/sync/kubernetes-json-schema` (`origin`: `killerclaffey/kubernetes-json-schema`, `homelab`: `rclaffey/kubernetes-json-schema`, `upstream`: `ArthurVardevanyan/kubernetes-json-schema`).
+- **Pre-push local validation:**
+
+  ```bash
+  podman run --rm --userns=keep-id --security-opt label=disable -e HOME=/tmp \
+    --entrypoint sh -v "$PWD:/work:ro" -w /work \
+    ghcr.io/killerclaffey/arty-k8s-gitops-ci:main \
+    -c 'git config --global --add safe.directory /work && k8s-gitops-ci test --assume-openshift --verbose'
+  ```
+
+### Adding a New CRD Schema (When CI Reports `could not find schema for <Kind>`)
+
+1. **Extract the CRD schema** into `/home/rclaffey/sync/kubernetes-json-schema`:
+
+   ```bash
+   cd /home/rclaffey/sync/kubernetes-json-schema
+   ./scripts/add-cluster-crds.sh                   # or pass specific CRD names
+   git add custom-standalone-strict/
+   git commit -m "chore(schemas): add <operator/crd> CRD schema"
+   git push origin main && git push homelab main
+   NEW_SHA="$(git rev-parse HEAD)"
+   ```
+
+2. **Pin the schema SHA and rebuild the CI image** (`killerclaffey/arty-k8s-gitops-ci`):
+
+   ```bash
+   gh variable set SCHEMA_REPO_SHA --repo killerclaffey/arty-k8s-gitops-ci --body "${NEW_SHA}"
+   gh workflow run build-image.yml --repo killerclaffey/arty-k8s-gitops-ci --ref main
+   ```
+
+3. **Mirror the rebuilt multi-arch digest** to the local OKD GitLab registry:
+
+   ```bash
+   DIGEST="$(skopeo inspect --format '{{.Digest}}' docker://ghcr.io/killerclaffey/arty-k8s-gitops-ci:main)"
+   skopeo copy --all --preserve-digests \
+     "docker://ghcr.io/killerclaffey/arty-k8s-gitops-ci@${DIGEST}" \
+     "docker://registry.apps.okd.claffey.cloud/rclaffey/homelab/k8s-gitops-ci:main"
+   skopeo copy --all --preserve-digests \
+     "docker://ghcr.io/killerclaffey/arty-k8s-gitops-ci@${DIGEST}" \
+     "docker://registry.apps.okd.claffey.cloud/rclaffey/homelab/k8s-gitops-ci:latest"
+   ```
+
+4. **Bump the pinned `@sha256:...` digest** in `.gitlab-ci.yml` and `.github/workflows/gitops-ci.yml` (and in `ly-platform` / `homelab-network` if they consume the new CRD) and push to both `origin` and `github`.
