@@ -14,6 +14,7 @@ seconds, exposing:
 from __future__ import annotations
 
 import base64
+import ipaddress
 import json
 import os
 import re
@@ -54,6 +55,25 @@ def strip_cidr(addr: str | None) -> str:
     if not addr:
         return ""
     return addr.split("/", 1)[0].strip()
+
+
+def is_non_public_ipv4(addr: str | None) -> bool:
+    """Return True for CGNAT (100.64.0.0/10), RFC1918, or other non-global IPv4."""
+    ip_str = strip_cidr(addr)
+    if not ip_str:
+        return False
+    try:
+        ip_obj = ipaddress.IPv4Address(ip_str)
+    except ValueError:
+        return False
+    return not ip_obj.is_global
+
+
+def has_default_route(iface: dict[str, Any]) -> bool:
+    routes = iface.get("routes")
+    if not isinstance(routes, list):
+        return False
+    return any(str(r).strip().lower() == "default" for r in routes)
 
 
 def escape_label(value: str) -> str:
@@ -195,16 +215,44 @@ class WanState:
             cable_up = cable_iface_up and bool(cable_ip) and (cable_gw_up if cable_gw else True)
 
             public_ip = fetch_public_ip()
+            fiber_non_public = is_non_public_ipv4(fiber_ip)
+            cable_non_public = is_non_public_ipv4(cable_ip)
+            fiber_has_default = has_default_route(fiber_iface)
+            cable_has_default = has_default_route(cable_iface)
 
-            # Determine active egress WAN
+            # Determine active egress WAN:
+            # 1. Exact public IP match against a WAN interface IP.
+            # 2. CGNAT/private-IP elimination (e.g. Fiber PPPoE on 100.64.0.0/10
+            #    while Cable has a public IP and egress public_ip != cable_ip).
+            # 3. Single WAN online.
+            # 4. OPNsense interface overview default route ("default" in routes).
+            # 5. Gateway defaultgw flag fallback.
             if public_ip and fiber_ip and public_ip == fiber_ip:
                 active_wan = "fiber"
             elif public_ip and cable_ip and public_ip == cable_ip:
+                active_wan = "cable"
+            elif (
+                public_ip
+                and fiber_up
+                and fiber_non_public
+                and (not cable_ip or (not cable_non_public and public_ip != cable_ip))
+            ):
+                active_wan = "fiber"
+            elif (
+                public_ip
+                and cable_up
+                and cable_non_public
+                and (not fiber_ip or (not fiber_non_public and public_ip != fiber_ip))
+            ):
                 active_wan = "cable"
             elif not fiber_up and cable_up:
                 active_wan = "cable"
             elif fiber_up and not cable_up:
                 active_wan = "fiber"
+            elif fiber_has_default and not cable_has_default and fiber_up:
+                active_wan = "fiber"
+            elif cable_has_default and not fiber_has_default and cable_up:
+                active_wan = "cable"
             elif fiber_gw and str(fiber_gw.get("defaultgw", "")).lower() in ("true", "1") and fiber_up:
                 active_wan = "fiber"
             elif cable_gw and str(cable_gw.get("defaultgw", "")).lower() in ("true", "1") and cable_up:

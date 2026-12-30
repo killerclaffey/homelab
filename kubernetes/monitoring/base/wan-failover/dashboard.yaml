@@ -12,7 +12,7 @@ data:
       "title": "OPNsense WAN & Failover",
       "tags": ["opnsense", "wan", "failover", "network"],
       "schemaVersion": 39,
-      "version": 1,
+      "version": 2,
       "refresh": "15s",
       "time": { "from": "now-24h", "to": "now" },
       "panels": [
@@ -41,7 +41,7 @@ data:
           "datasource": { "type": "prometheus", "uid": "prometheus" },
           "gridPos": { "x": 6, "y": 0, "w": 6, "h": 4 },
           "targets": [
-            { "expr": "homelab_wan_gateway_up{wan=\"fiber\"}", "refId": "A" }
+            { "expr": "max(homelab_wan_gateway_up{wan=\"fiber\"})", "refId": "A" }
           ],
           "fieldConfig": {
             "defaults": {
@@ -59,7 +59,7 @@ data:
           "datasource": { "type": "prometheus", "uid": "prometheus" },
           "gridPos": { "x": 12, "y": 0, "w": 6, "h": 4 },
           "targets": [
-            { "expr": "homelab_wan_gateway_up{wan=\"cable\"}", "refId": "A" }
+            { "expr": "max(homelab_wan_gateway_up{wan=\"cable\"})", "refId": "A" }
           ],
           "fieldConfig": {
             "defaults": {
@@ -94,7 +94,7 @@ data:
           "gridPos": { "x": 0, "y": 4, "w": 24, "h": 5 },
           "targets": [
             { "expr": "homelab_wan_failover_active", "legendFormat": "Active Path", "refId": "A" },
-            { "expr": "1 - homelab_wan_gateway_up{wan=\"fiber\"}", "legendFormat": "Fiber Outage", "refId": "B" }
+            { "expr": "1 - max(homelab_wan_gateway_up{wan=\"fiber\"})", "legendFormat": "Fiber Outage", "refId": "B" }
           ],
           "fieldConfig": {
             "defaults": {
@@ -111,8 +111,8 @@ data:
           "datasource": { "type": "prometheus", "uid": "prometheus" },
           "gridPos": { "x": 0, "y": 9, "w": 12, "h": 8 },
           "targets": [
-            { "expr": "homelab_wan_gateway_rtt_ms", "legendFormat": "{{wan}} RTT ({{gateway}})", "refId": "A" },
-            { "expr": "homelab_wan_gateway_rttd_ms", "legendFormat": "{{wan}} Jitter ({{gateway}})", "refId": "B" }
+            { "expr": "max by (wan, gateway) (homelab_wan_gateway_rtt_ms)", "legendFormat": "{{wan}} RTT ({{gateway}})", "refId": "A" },
+            { "expr": "max by (wan, gateway) (homelab_wan_gateway_rttd_ms)", "legendFormat": "{{wan}} Jitter ({{gateway}})", "refId": "B" }
           ],
           "fieldConfig": { "defaults": { "unit": "ms" } }
         },
@@ -123,7 +123,7 @@ data:
           "datasource": { "type": "prometheus", "uid": "prometheus" },
           "gridPos": { "x": 12, "y": 9, "w": 12, "h": 8 },
           "targets": [
-            { "expr": "homelab_wan_gateway_loss_percent", "legendFormat": "{{wan}} Loss ({{gateway}})", "refId": "A" }
+            { "expr": "max by (wan, gateway) (homelab_wan_gateway_loss_percent)", "legendFormat": "{{wan}} Loss ({{gateway}})", "refId": "A" }
           ],
           "fieldConfig": {
             "defaults": {
@@ -142,7 +142,7 @@ data:
           "gridPos": { "x": 0, "y": 17, "w": 24, "h": 8 },
           "targets": [
             { "expr": "rate(opnsense_interfaces_received_bytes_total{device=~\"igc0|pppoe0\"}[2m]) * 8", "legendFormat": "RX {{device}} ({{interface}})", "refId": "A" },
-            { "expr": "rate(opnsense_interfaces_sent_bytes_total{device=~\"igc0|pppoe0\"}[2m]) * 8", "legendFormat": "TX {{device}} ({{interface}})", "refId": "B" }
+            { "expr": "rate(opnsense_interfaces_transmitted_bytes_total{device=~\"igc0|pppoe0\"}[2m]) * 8", "legendFormat": "TX {{device}} ({{interface}})", "refId": "B" }
           ],
           "fieldConfig": { "defaults": { "unit": "bps" } }
         }

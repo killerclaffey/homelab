@@ -173,10 +173,11 @@ spec:
               containerPort: 8080
           readinessProbe:
             httpGet:
-              path: /metrics
+              path: /
               port: opnsense
             initialDelaySeconds: 5
             periodSeconds: 15
+            timeoutSeconds: 5
           resources:
             requests:
               cpu: 10m
