@@ -35,6 +35,10 @@ spec:
               cp -r /app/src/skeleton/. /app/config/
               cp /app/config-templates/bookmarks/bookmarks.yaml /app/config/
               cp /app/config-templates/services/services.yaml /app/config/
+              if [ -f /app/config-templates/extra-services/services.yaml ]; then
+                printf '\n' >> /app/config/services.yaml
+                cat /app/config-templates/extra-services/services.yaml >> /app/config/services.yaml
+              fi
               cp /app/config-templates/widgets/widgets.yaml /app/config/
               cp /app/config-templates/settings/settings.yaml /app/config/
               mkdir -p /app/config/logs
@@ -65,6 +69,9 @@ spec:
               mountPath: /app/config-templates/bookmarks
             - name: config-services
               mountPath: /app/config-templates/services
+            - name: extra-services
+              mountPath: /app/config-templates/extra-services
+              readOnly: true
             - name: config-widgets
               mountPath: /app/config-templates/widgets
             - name: config-settings
@@ -111,6 +118,10 @@ spec:
         - name: config-services
           configMap:
             name: homepage-services
+        - name: extra-services
+          secret:
+            secretName: homepage-extra-services
+            optional: true
         - name: config-widgets
           configMap:
             name: homepage-widgets
