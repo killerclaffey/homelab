@@ -53,7 +53,7 @@ spec:
             - name: SECURITY_OAUTH2_REDIRECTBASEURL
               value: "https://stirling-pdf.apps.okd.claffey.cloud"
             - name: SECURITY_OAUTH2_CLIENT_GOOGLE_SCOPES
-              value: "openid,email,profile"
+              value: "email,profile"
             - name: SECURITY_OAUTH2_CLIENT_GOOGLE_USEASUSERNAME
               value: "email"
           envFrom:
