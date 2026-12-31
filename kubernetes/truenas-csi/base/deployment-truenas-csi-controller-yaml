@@ -73,7 +73,7 @@ spec:
             fieldRef:
               apiVersion: v1
               fieldPath: spec.nodeName
-        image: quay.io/truenas_solutions/truenas-csi:v1.4.0@sha256:fb669f220d1eea7c04f34757d2f3f414a702f4ae111c82bb65fa9e3280d33819
+        image: quay.io/truenas_solutions/truenas-csi:v1.5.0@sha256:b90e13d5e52439210b4b71ae6aa0334c790f2883c2a508d9adaa06dae5444f99
         imagePullPolicy: IfNotPresent
         livenessProbe:
           failureThreshold: 5
