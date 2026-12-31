@@ -6,4 +6,5 @@ resources:
   - service.yaml
   - route.yaml
   - configmap-init.yaml
+  - external-secret-oidc.yaml
   - deployment.yaml

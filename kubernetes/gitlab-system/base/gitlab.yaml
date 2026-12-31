@@ -111,6 +111,15 @@ spec:
           backups:
             bucket: gitlab-backups
             tmpBucket: gitlab-tmp
+          omniauth:
+            enabled: true
+            allowSingleSignOn:
+              - openid_connect
+            blockAutoCreatedUsers: true
+            autoLinkUser:
+              - openid_connect
+            providers:
+              - secret: gitlab-oidc-provider
           object_store:
             connection:
               key: config

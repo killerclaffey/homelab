@@ -57,6 +57,8 @@ spec:
                 name: paperless-ngx-config
             - secretRef:
                 name: paperless-ngx-credentials
+            - secretRef:
+                name: paperless-ngx-oidc
           ports:
             - containerPort: 8000
               name: http

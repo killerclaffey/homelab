@@ -8,7 +8,8 @@ metadata:
     argocd.argoproj.io/sync-options: SkipDryRunOnMissingResource=true
 spec:
   image: quay.io/argoproj/argocd
-  version: v3.6.7
+  # v3.6.7
+  version: sha256:8072bb32c65a4a95321c0fbb987924acdfe5ac7b5c4f00895e7ab7bd200e00f2
   controller:
     resources:
       requests:
@@ -18,7 +19,8 @@ spec:
         memory: 1Gi
   redis:
     image: public.ecr.aws/docker/library/redis
-    version: 8.12.2-alpine
+    # 8.12.2-alpine
+    version: sha256:784c64a831a6005c2f37c2a3442beb9713360aa91f4c8c89e85af2a0e8428c1d
     resources:
       requests:
         cpu: 25m
@@ -32,6 +34,21 @@ spec:
         memory: 128Mi
       limits:
         memory: 512Mi
+  oidcConfig: |
+    name: Google
+    issuer: https://accounts.google.com
+    clientID: 145432130559-3bnfq6q0astfuv0bv51veugpqc23ulp9.apps.googleusercontent.com
+    clientSecret: $argocd-oidc-secret:clientSecret
+    requestedScopes:
+      - openid
+      - profile
+      - email
+  rbac:
+    defaultPolicy: ""
+    policy: |
+      g, rclaffey77@gmail.com, role:admin
+      g, rclaffey@gmail.com, role:admin
+    scopes: "[email]"
   server:
     host: argocd.apps.okd.claffey.cloud
     resources:

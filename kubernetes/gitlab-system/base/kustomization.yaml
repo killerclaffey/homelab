@@ -4,6 +4,7 @@ resources:
   - clusterrole-gitlab-manager-role.yaml
   - external-secret-cnpg-minio.yaml
   - external-secret-gitlab-minio.yaml
+  - external-secret-oidc.yaml
   - objectstore-gitlab-rails-backups.yaml
   - cluster-postgres.yaml
   - scheduledbackup-gitlab-rails-db.yaml

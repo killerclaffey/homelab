@@ -36,6 +36,7 @@ resources:
   - configmap-prometheus-stack-kube-prom-workload-total-yaml
   - daemonset-prometheus-stack-prometheus-node-exporter-yaml
   - deployment-prometheus-stack-grafana-yaml
+  - external-secret-grafana-oidc.yaml
   - deployment-prometheus-stack-kube-prom-operator-yaml
   - deployment-prometheus-stack-kube-state-metrics-yaml
   - namespace.yaml

@@ -44,6 +44,21 @@ spec:
               value: "true"
             - name: UI_APPNAME
               value: "Stirling PDF"
+            - name: SECURITY_OAUTH2_ENABLED
+              value: "true"
+            - name: SECURITY_OAUTH2_AUTOCREATEUSER
+              value: "true"
+            - name: SECURITY_OAUTH2_PROVIDER
+              value: "google"
+            - name: SECURITY_OAUTH2_REDIRECTBASEURL
+              value: "https://stirling-pdf.apps.okd.claffey.cloud"
+            - name: SECURITY_OAUTH2_CLIENT_GOOGLE_SCOPES
+              value: "openid,email,profile"
+            - name: SECURITY_OAUTH2_CLIENT_GOOGLE_USEASUSERNAME
+              value: "email"
+          envFrom:
+            - secretRef:
+                name: stirling-pdf-oidc
           resources:
             requests:
               cpu: 50m

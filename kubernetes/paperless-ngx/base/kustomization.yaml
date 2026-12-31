@@ -8,6 +8,7 @@ resources:
   - scheduledbackup-paperless-db.yaml
   - configmap.yaml
   - external-secret.yaml
+  - external-secret-oidc.yaml
   - pvc-data.yaml
   - pvc-media.yaml
   - pvc-consume.yaml

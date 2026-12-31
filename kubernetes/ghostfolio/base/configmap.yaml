@@ -16,3 +16,7 @@ data:
   REDIS_TLS: "false"
   TRUST_PROXY: "1"
   NODE_OPTIONS: "--max-old-space-size=1536"
+  ENABLE_FEATURE_AUTH_OIDC: "true"
+  OIDC_ISSUER: "https://accounts.google.com"
+  OIDC_CALLBACK_URL: "https://ghostfolio.apps.okd.claffey.cloud/api/auth/oidc/callback"
+  OIDC_SCOPE: "openid email profile"
