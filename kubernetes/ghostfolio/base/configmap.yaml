@@ -19,4 +19,4 @@ data:
   ENABLE_FEATURE_AUTH_OIDC: "true"
   OIDC_ISSUER: "https://accounts.google.com"
   OIDC_CALLBACK_URL: "https://ghostfolio.apps.okd.claffey.cloud/api/auth/oidc/callback"
-  OIDC_SCOPE: "openid email profile"
+  OIDC_SCOPE: '["openid","email","profile"]'
