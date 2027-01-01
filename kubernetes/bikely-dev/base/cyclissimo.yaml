@@ -30,6 +30,10 @@ spec:
         app: bikely-progress
     spec:
       automountServiceAccountToken: false
+      enableServiceLinks: false
+      restartPolicy: Always
+      schedulerName: default-scheduler
+      dnsPolicy: ClusterFirst
       securityContext:
         seccompProfile:
           type: RuntimeDefault
@@ -37,7 +41,8 @@ spec:
         - name: bikely-progress
           image: image-registry.openshift-image-registry.svc:5000/bikely-dev/bikely-progress@sha256:d5471e8db3ccb73477436cd10322be895b2755f37850ba96112ca93a6609a5db
           ports:
-            - containerPort: 4111
+            - name: http
+              containerPort: 4111
           resources:
             requests:
               cpu: 25m
@@ -47,6 +52,9 @@ spec:
               memory: 192Mi
           securityContext:
             runAsNonRoot: true
+            privileged: false
+            seccompProfile:
+              type: RuntimeDefault
             readOnlyRootFilesystem: true
             allowPrivilegeEscalation: false
             capabilities:
@@ -54,11 +62,11 @@ spec:
           readinessProbe:
             httpGet:
               path: /health
-              port: 4111
+              port: http
           livenessProbe:
             httpGet:
               path: /health
-              port: 4111
+              port: http
             initialDelaySeconds: 15
           env:
             - name: BIKELY_ORIGIN
@@ -82,8 +90,9 @@ spec:
   selector:
     app: bikely-progress
   ports:
-    - port: 4111
-      targetPort: 4111
+    - name: http
+      port: 4111
+      targetPort: http
 ---
 apiVersion: route.openshift.io/v1
 kind: Route
@@ -93,7 +102,7 @@ metadata:
 spec:
   host: devbikely.claffey.cloud
   port:
-    targetPort: 4111
+    targetPort: http
   tls:
     termination: edge
     insecureEdgeTerminationPolicy: Redirect
@@ -122,6 +131,10 @@ spec:
         app: bikely-cyclissimo
     spec:
       automountServiceAccountToken: false
+      enableServiceLinks: false
+      restartPolicy: Always
+      schedulerName: default-scheduler
+      dnsPolicy: ClusterFirst
       securityContext:
         seccompProfile:
           type: RuntimeDefault
@@ -129,7 +142,8 @@ spec:
         - name: bikely-cyclissimo
           image: image-registry.openshift-image-registry.svc:5000/bikely-dev/bikely-cyclissimo@sha256:ff365245eac7be70f395d4af3a702c236b80f66efb0463910fad139ab81bd8fc
           ports:
-            - containerPort: 4110
+            - name: http
+              containerPort: 4110
           resources:
             requests:
               cpu: 25m
@@ -139,6 +153,9 @@ spec:
               memory: 192Mi
           securityContext:
             runAsNonRoot: true
+            privileged: false
+            seccompProfile:
+              type: RuntimeDefault
             readOnlyRootFilesystem: true
             allowPrivilegeEscalation: false
             capabilities:
@@ -146,11 +163,11 @@ spec:
           readinessProbe:
             httpGet:
               path: /cyclissimo/health
-              port: 4110
+              port: http
           livenessProbe:
             httpGet:
               path: /cyclissimo/health
-              port: 4110
+              port: http
             initialDelaySeconds: 15
           env:
             - name: BIKELY_ORIGIN
@@ -165,8 +182,9 @@ spec:
   selector:
     app: bikely-cyclissimo
   ports:
-    - port: 4110
-      targetPort: 4110
+    - name: http
+      port: 4110
+      targetPort: http
 ---
 apiVersion: route.openshift.io/v1
 kind: Route
@@ -176,7 +194,7 @@ metadata:
 spec:
   host: cyclissimo-bikely-dev.apps.okd.claffey.cloud
   port:
-    targetPort: 4110
+    targetPort: http
   tls:
     termination: edge
     insecureEdgeTerminationPolicy: Redirect
