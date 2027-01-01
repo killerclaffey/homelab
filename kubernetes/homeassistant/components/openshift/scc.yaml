@@ -13,6 +13,8 @@ readOnlyRootFilesystem: true
 requiredDropCapabilities: [ALL]
 # init-run-mounts sets ownership as UID 0. The app runs as the namespace UID.
 allowedCapabilities: [CHOWN, FOWNER, SETUID, SETGID]
+defaultAddCapabilities: []
+priority: 0
 runAsUser:
   type: RunAsAny
 seLinuxContext:
