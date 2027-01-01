@@ -328,8 +328,8 @@ spec:
             severity: warning
             wan_failover: "true"
           annotations:
-            summary: "High packet loss on Fiber (PPPoE): {{ $value | printf \"%.1f\" }}%"
-            description: "OPNsense dpinger reports {{ $value | printf \"%.1f\" }}% packet loss on fiber gateway {{ $labels.gateway }} for over 2m."
+            summary: 'High packet loss on Fiber (PPPoE): {{ $value | printf "%.1f" }}%'
+            description: 'OPNsense dpinger reports {{ $value | printf "%.1f" }}% packet loss on fiber gateway {{ $labels.gateway }} for over 2m.'
             dashboard_url: "https://grafana.apps.okd.claffey.cloud/d/opnsense-wan-failover"
         - alert: WanFiberLatencyHigh
           expr: homelab_wan_gateway_rtt_ms{wan="fiber"} > 50
@@ -338,8 +338,8 @@ spec:
             severity: warning
             wan_failover: "true"
           annotations:
-            summary: "High latency on Fiber (PPPoE): {{ $value | printf \"%.1f\" }}ms"
-            description: "OPNsense dpinger reports {{ $value | printf \"%.1f\" }}ms RTT on fiber gateway {{ $labels.gateway }} for over 3m."
+            summary: 'High latency on Fiber (PPPoE): {{ $value | printf "%.1f" }}ms'
+            description: 'OPNsense dpinger reports {{ $value | printf "%.1f" }}ms RTT on fiber gateway {{ $labels.gateway }} for over 3m.'
             dashboard_url: "https://grafana.apps.okd.claffey.cloud/d/opnsense-wan-failover"
         - alert: WanFlapping
           expr: increase(homelab_wan_failover_transitions_total[1h]) >= 3
@@ -348,8 +348,8 @@ spec:
             severity: warning
             wan_failover: "true"
           annotations:
-            summary: "OPNsense WAN is flapping ({{ $value | printf \"%.0f\" }} transitions in 1h)"
-            description: "Active egress WAN has switched {{ $value | printf \"%.0f\" }} times in the last hour."
+            summary: 'OPNsense WAN is flapping ({{ $value | printf "%.0f" }} transitions in 1h)'
+            description: 'Active egress WAN has switched {{ $value | printf "%.0f" }} times in the last hour.'
             dashboard_url: "https://grafana.apps.okd.claffey.cloud/d/opnsense-wan-failover"
         - alert: WanCableDown
           expr: homelab_wan_gateway_up{wan="cable"} == 0

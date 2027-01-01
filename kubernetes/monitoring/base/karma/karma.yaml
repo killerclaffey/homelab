@@ -140,6 +140,7 @@ spec:
       enableServiceLinks: false
       dnsPolicy: ClusterFirst
       restartPolicy: Always
+      schedulerName: default-scheduler
       securityContext:
         runAsNonRoot: true
         seccompProfile:
