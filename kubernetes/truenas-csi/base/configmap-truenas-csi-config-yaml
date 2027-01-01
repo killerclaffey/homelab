@@ -4,6 +4,7 @@ data:
   iscsiIQNBase: iqn.2005-10.org.freenas.ctl
   iscsiPortal: 10.0.20.2:3260
   nfsServer: 10.0.20.2
+  truenasAPIUser: truenas-csi-api
   truenasInsecure: 'true'
   truenasURL: wss://10.0.20.2/api/current
 kind: ConfigMap

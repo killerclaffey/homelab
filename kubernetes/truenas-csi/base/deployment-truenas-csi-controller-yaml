@@ -41,6 +41,11 @@ spec:
             secretKeyRef:
               key: api-key
               name: truenas-api-credentials
+        - name: TRUENAS_API_USER
+          valueFrom:
+            configMapKeyRef:
+              key: truenasAPIUser
+              name: truenas-csi-config
         - name: TRUENAS_DEFAULT_POOL
           valueFrom:
             configMapKeyRef:
