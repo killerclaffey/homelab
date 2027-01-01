@@ -23,20 +23,23 @@ spec:
         app: bikely-frontend
     spec:
       automountServiceAccountToken: false
+      enableServiceLinks: false
       containers:
       - env:
         - name: VITE_API_URL
           value: https://devbikely.claffey.cloud/api
-        image: image-registry.openshift-image-registry.svc:5000/bikely-dev/fitness-app-frontend@sha256:c945067efd3535eda2d0ce833f514726a0d1f46ae311e884403c08a9666b11fb
+        image: image-registry.openshift-image-registry.svc:5000/bikely-dev/fitness-app-frontend@sha256:f196cc2389d8ada0b670bd47a098651fa5d8954162c15fa2d09113962fbe9d74
         imagePullPolicy: IfNotPresent
         name: frontend
+        command: ["nginx", "-e", "stderr", "-g", "daemon off;"]
         ports:
-        - containerPort: 3000
+        - name: http
+          containerPort: 3000
           protocol: TCP
         readinessProbe:
           httpGet:
             path: /
-            port: 3000
+            port: http
           periodSeconds: 10
           timeoutSeconds: 3
           failureThreshold: 3
@@ -49,6 +52,12 @@ spec:
             memory: 256Mi
         securityContext:
           allowPrivilegeEscalation: false
+          privileged: false
+          readOnlyRootFilesystem: true
+          seccompProfile:
+            type: RuntimeDefault
+          capabilities:
+            drop: [ALL]
           runAsNonRoot: true
         terminationMessagePath: /dev/termination-log
         terminationMessagePolicy: File
@@ -56,7 +65,7 @@ spec:
         - mountPath: /etc/nginx/nginx.conf
           name: nginx-config
           subPath: nginx.conf
-        - mountPath: /var/cache/nginx
+        - mountPath: /var/lib/nginx/tmp
           name: nginx-cache
         - mountPath: /var/run
           name: nginx-run
