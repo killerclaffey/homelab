@@ -70,7 +70,7 @@ spec:
           value: POST
         - name: REQ_SKIP_INIT
           value: 'true'
-        image: quay.io/kiwigrid/k8s-sidecar:2.20.0@sha256:938a2115249efe1b4505444844760222303ea0965f6a640944f83612c819006a
+        image: quay.io/kiwigrid/k8s-sidecar:2.20.1@sha256:3260acaa04490c2dcab11f08040cf4267ee7212a4320d8e86f608ee51078ca42
         imagePullPolicy: IfNotPresent
         name: grafana-sc-dashboard
         resources:
@@ -116,7 +116,7 @@ spec:
           value: POST
         - name: REQ_SKIP_INIT
           value: 'true'
-        image: quay.io/kiwigrid/k8s-sidecar:2.20.0@sha256:938a2115249efe1b4505444844760222303ea0965f6a640944f83612c819006a
+        image: quay.io/kiwigrid/k8s-sidecar:2.20.1@sha256:3260acaa04490c2dcab11f08040cf4267ee7212a4320d8e86f608ee51078ca42
         imagePullPolicy: IfNotPresent
         name: grafana-sc-datasources
         resources:
