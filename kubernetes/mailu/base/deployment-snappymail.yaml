@@ -26,7 +26,7 @@ spec:
       schedulerName: default-scheduler
       containers:
         - name: snappymail
-          image: ghcr.io/mailu/webmail:2024.06.82@sha256:431b82edc92669741e8aece47cf08019535398bff25adb5529c6c85a40f27aa9
+          image: ghcr.io/mailu/webmail:2024.06.85@sha256:77e8000eb5ddfbca00466e1dc2388f1fc7b412824be4fc45e1836f6bbe87de70
           envFrom:
             - configMapRef:
                 name: mailu-config

@@ -26,7 +26,7 @@ spec:
       schedulerName: default-scheduler
       containers:
         - name: front
-          image: ghcr.io/mailu/nginx:2024.06.82@sha256:f01fbe1739f5d5f6f30cf9ce1ac93f85ce6806cbcbdb56d0ce3accf219a7785b
+          image: ghcr.io/mailu/nginx:2024.06.85@sha256:868c1f3912068fa1ca31f916824c1e5a0ba6bf72d653950aa12cfca02c12f054
           envFrom:
             - configMapRef:
                 name: mailu-config

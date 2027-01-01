@@ -38,7 +38,7 @@ spec:
       schedulerName: default-scheduler
       containers:
         - name: admin
-          image: ghcr.io/mailu/admin:2024.06.82@sha256:84f5c758f3f0541042c86ef0e58a9047034935a33dcd24cf57afa1093d40f64e
+          image: ghcr.io/mailu/admin:2024.06.85@sha256:c68220a74d1b26f618807edc25e61f5e54a6d398b4f657759d55fc963b710c52
           envFrom:
             - configMapRef:
                 name: mailu-config
@@ -109,7 +109,7 @@ spec:
             timeoutSeconds: 5
             failureThreshold: 3
         - name: unbound
-          image: ghcr.io/mailu/unbound:2024.06.82@sha256:fe59a6e3977c0991c9226d0b04144390f9620dcac4fd078b29e996f3fa550e1b
+          image: ghcr.io/mailu/unbound:2024.06.85@sha256:e6743b32bb69f85b0e33b932d3c69d1f5c22a94adb7b1108b3cc6e07758008ff
           command:
             - /bin/sh
             - -c
