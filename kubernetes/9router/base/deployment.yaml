@@ -35,7 +35,7 @@ spec:
         # Idempotently seeds the custom OpenAI-compatible provider for the local
         # Muse Glimmer endpoint before the main app opens SQLite.
         - name: seed-muse-glimmer
-          image: docker.io/decolua/9router:0.6.5@sha256:3bca9fc1dfde6986ec6b018b079c66a49848d2b372d68501c6a9793ee3790bb5
+          image: docker.io/decolua/9router:0.6.13@sha256:aef0a6ed8ebdbd644eb5343c240524d14a58480ab09939797d8862bab9e70a5b
           imagePullPolicy: IfNotPresent
           command: ["node", "/scripts/seed-muse-glimmer.js"]
           env:
@@ -77,7 +77,7 @@ spec:
               readOnly: true
       containers:
         - name: 9router
-          image: docker.io/decolua/9router:0.6.5@sha256:3bca9fc1dfde6986ec6b018b079c66a49848d2b372d68501c6a9793ee3790bb5
+          image: docker.io/decolua/9router:0.6.13@sha256:aef0a6ed8ebdbd644eb5343c240524d14a58480ab09939797d8862bab9e70a5b
           imagePullPolicy: IfNotPresent
           command: ["node", "custom-server.js"]
           env:
