@@ -13,6 +13,17 @@ spec:
         - namespaceSelector:
             matchLabels:
               kubernetes.io/metadata.name: openshift-ingress
+        # The two dev ingress replicas use hostNetwork. On a remote worker
+        # OVN may see the router node or its management interface as source.
+        # Only the public HTTP listener is exposed, never the ticket issuer.
+        - ipBlock:
+            cidr: 10.0.20.100/32
+        - ipBlock:
+            cidr: 10.0.20.102/32
+        - ipBlock:
+            cidr: 10.130.0.2/32
+        - ipBlock:
+            cidr: 10.129.0.2/32
       ports:
         - port: 4110
     - from:
@@ -38,6 +49,17 @@ spec:
         - namespaceSelector:
             matchLabels:
               kubernetes.io/metadata.name: openshift-ingress
+        # The two dev ingress replicas use hostNetwork. On a remote worker
+        # OVN may see the router node or its management interface as source.
+        # Only the public HTTP listener is exposed, never the ticket issuer.
+        - ipBlock:
+            cidr: 10.0.20.100/32
+        - ipBlock:
+            cidr: 10.0.20.102/32
+        - ipBlock:
+            cidr: 10.130.0.2/32
+        - ipBlock:
+            cidr: 10.129.0.2/32
       ports:
         - port: 4111
   egress:
