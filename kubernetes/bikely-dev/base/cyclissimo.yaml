@@ -142,7 +142,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: bikely-cyclissimo
-          image: image-registry.openshift-image-registry.svc:5000/bikely-dev/bikely-cyclissimo@sha256:c7cdef1db2ef31f7d02945a11c62bb1fcfb3997c595246eaf62c999340e090e1
+          image: image-registry.openshift-image-registry.svc:5000/bikely-dev/bikely-cyclissimo@sha256:655d9d2ae4e5b3ba26ac0afa047a35063cb0435785b8dace46b31cb50b38f83b
           ports:
             - name: http
               containerPort: 4110
