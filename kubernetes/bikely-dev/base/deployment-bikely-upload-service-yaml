@@ -27,12 +27,17 @@ spec:
       - env:
         - name: PORT
           value: '4002'
-        envFrom:
-        - configMapRef:
-            name: bikely-config
-        - secretRef:
-            name: bikely-secrets
-        image: image-registry.openshift-image-registry.svc:5000/bikely-dev/bikely-upload-service:v22
+        - name: DATABASE_URL
+          valueFrom:
+            secretKeyRef:
+              name: bikely-secrets
+              key: DATABASE_URL
+        - name: JWT_SECRET
+          valueFrom:
+            secretKeyRef:
+              name: bikely-secrets
+              key: JWT_SECRET
+        image: image-registry.openshift-image-registry.svc:5000/bikely-dev/bikely-upload-service@sha256:6aaab1211f0870712900bbfbab1392efedce387705f0a8bad8bfb4b56e8b3093
         imagePullPolicy: Always
         name: upload-service
         ports:
@@ -54,6 +59,10 @@ spec:
             memory: 512Mi
         securityContext:
           allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          runAsNonRoot: true
+          seccompProfile:
+            type: RuntimeDefault
           capabilities:
             drop:
             - ALL
