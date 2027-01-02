@@ -38,7 +38,7 @@ spec:
             name: bikely-config
         - secretRef:
             name: bikely-secrets
-        image: image-registry.openshift-image-registry.svc:5000/bikely-dev/fitness-app-backend@sha256:fb04ec6b3031923e259acc6b93a88e7fd3ad3756ee821c07197d020c3393551e
+        image: image-registry.openshift-image-registry.svc:5000/bikely-dev/fitness-app-backend@sha256:d314f57868e8a34bddec1a92c18e0c5cbc682211bab453b63053181bc13957cd
         imagePullPolicy: Always
         name: backend
         ports:

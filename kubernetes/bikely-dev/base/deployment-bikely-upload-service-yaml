@@ -37,7 +37,7 @@ spec:
             secretKeyRef:
               name: bikely-secrets
               key: JWT_SECRET
-        image: image-registry.openshift-image-registry.svc:5000/bikely-dev/bikely-upload-service@sha256:6aaab1211f0870712900bbfbab1392efedce387705f0a8bad8bfb4b56e8b3093
+        image: image-registry.openshift-image-registry.svc:5000/bikely-dev/bikely-upload-service@sha256:36a557478cf25e42551f2b47cce9243b1c73dc2223b19e3fd1e7e5202085af16
         imagePullPolicy: Always
         name: upload-service
         ports:
