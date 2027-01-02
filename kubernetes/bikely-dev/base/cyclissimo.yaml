@@ -39,7 +39,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: bikely-progress
-          image: image-registry.openshift-image-registry.svc:5000/bikely-dev/bikely-progress@sha256:f7089f0416e0becb3d5559893c215107a548260c85bf3870003691d3fc342ab1
+          image: image-registry.openshift-image-registry.svc:5000/bikely-dev/bikely-progress@sha256:87791be7e139b0c39d5a14d1a404f0a92a9f2e65cc0e36027d6e69f697aeee44
           ports:
             - name: http
               containerPort: 4111
@@ -142,7 +142,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: bikely-cyclissimo
-          image: image-registry.openshift-image-registry.svc:5000/bikely-dev/bikely-cyclissimo@sha256:655d9d2ae4e5b3ba26ac0afa047a35063cb0435785b8dace46b31cb50b38f83b
+          image: image-registry.openshift-image-registry.svc:5000/bikely-dev/bikely-cyclissimo@sha256:44155ecf6810e612e0ac18c5d2c52349bc81d78dc3c6e18ffc550ef3cd375547
           ports:
             - name: http
               containerPort: 4110
